@@ -454,3 +454,22 @@ main{padding-bottom:calc(var(--tab) + var(--safe) + 90px)}
 @media(prefers-reduced-motion:reduce){.cd{transition:none}}
 #cuisineRow[hidden],#obCuisineRow[hidden]{display:none}
 .cd.pred:disabled{color:#8A2550}
+
+/* ---------- v7: calmer Today page ---------- */
+details.fold>summary{list-style:none;cursor:pointer;margin:0;min-height:40px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold[open]>summary{margin-bottom:12px}
+details.fold .chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px 6px;transition:transform .2s}
+details.fold[open] .chev{transform:rotate(225deg);margin-bottom:-4px}
+details.fold>summary:focus-visible{outline:2px solid var(--berry);outline-offset:4px;border-radius:8px}
+details.fold>summary .sub{white-space:nowrap}
+body[data-view=today] .fab{display:none}
+@media(max-width:899px){.tips{display:grid;grid-template-columns:1fr;margin:0;padding:0;overflow:visible}}
+@media(prefers-reduced-motion:reduce){details.fold .chev{transition:none}}
+details.fold>summary{font-weight:inherit;font-size:inherit;color:var(--ink)}
+details.fold>summary::after{content:none}
+.inapp{margin-top:12px;background:#FFF6E5;border:1px solid #F1D9A6;border-radius:14px;padding:12px 14px;font-size:14px}
+.inapp b{display:block;margin-bottom:4px}
+.inapp p{margin:0 0 6px;color:var(--muted)}
+.gbtn:disabled{opacity:.7}
+.chip[hidden],#feedRow[hidden],#obFeedRow[hidden]{display:none}
