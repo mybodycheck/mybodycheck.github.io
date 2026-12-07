@@ -99,7 +99,7 @@ dishes: [
   en:{n:'Kabocha sabzi',d:'Japanese pumpkin cooked the Indian way. Sweet, soft and full of vitamin A.',ing:'Kabocha, fenugreek seeds, cumin, chilli, a little jaggery',buy:'Any supermarket'},
   ja:{n:'かぼちゃのサブジ',d:'日本のかぼちゃをインド風に。甘くてやわらかく、ビタミンAたっぷり。',ing:'かぼちゃ、フェヌグリーク、クミン、唐辛子、ジャガリー少々',buy:'スーパーで購入可'}}
 ],
-photos: [ /* add dish ids here after uploading images/food/<id>.jpg, e.g. "moong-dal" */ ],
+photos: [ /* after uploading images/food/<id>.jpg add its id here, e.g. "moong-dal". Banners: "hero" (hero.jpg) and "plans" (plans.jpg) */ ],
 care: [
  {k:'skin',col:'#D0668A',tint:'#FBE3EC',concern:['Acne','Dry skin'],good:'skin',
   out:{learn:'Dry winter air and hot showers can dry the skin, and dry skin can make breakouts worse. Moisturising right after washing locks water in. Change one product at a time so you can see what helps.',where:'Dermatologist'},

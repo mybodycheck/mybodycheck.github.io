@@ -150,3 +150,28 @@ Object.assign(window.BC_JA,{
  [/^Period is (\d+) days? late$/,m=>`生理が${m[1]}日遅れています`],
  [/^Day (\d+) of your cycle · next period in about (\d+) days?$/,m=>`周期${m[1]}日目 · 次の生理まで約${m[2]}日`]
 );
+
+/* v6.1: waitlist */
+Object.assign(window.BC_JA,{
+ 'Notify me when it launches':'開始したら知らせる','On the list ✓':'登録済み ✓',
+ 'Get one email when it launches':'開始時にメールでお知らせ',
+ 'Paid plans are not open yet. Join the list and we will email you once when they start.':'有料プランはまだ始まっていません。登録すると、開始時に一度だけメールでお知らせします。',
+ 'Which plans interest you?':'気になるプランは？','Email':'メールアドレス',
+ 'Email me about these plans. I can leave the list any time.':'これらのプランについてメールを受け取ります。いつでも登録を解除できます。',
+ 'Join the list':'登録する','Leave the list':'登録を解除する',
+ 'No payment now. We only use your email for this.':'今は支払いはありません。メールアドレスはこのお知らせにのみ使います。',
+ 'Choose at least one plan.':'プランを1つ以上選んでください。','Please enter a valid email.':'正しいメールアドレスを入力してください。',
+ 'Please tick the box to join.':'チェックを入れてください。','Please connect to the internet and log in, then try again.':'インターネットに接続してログインしてから、もう一度お試しください。',
+ 'Could not save. Please try again.':'保存できませんでした。もう一度お試しください。',
+ 'You are on the list':'登録しました','Removed from the list':'登録を解除しました'
+});
+
+/* v7 */
+Object.assign(window.BC_JA,{'Tap to log':'タップして記録','Logged':'記録済み'});
+(window.BC_JA_PAT=window.BC_JA_PAT||[]).push([/^(\d+) of (\d+) done$/,m=>`${m[1]}/${m[2]} 完了`]);
+Object.assign(window.BC_JA,{'Opening Google…':'Googleを開いています…',
+ 'Open in Safari or Chrome to use Google login':'Googleログインは Safari か Chrome で開いてください',
+ 'Apps like Instagram, LINE and Facebook block Google login. Tap ••• and choose “Open in browser”, or copy the link.':'Instagram・LINE・Facebook などのアプリ内ではGoogleログインが使えません。「•••」から「ブラウザで開く」を選ぶか、リンクをコピーしてください。',
+ 'Copy link':'リンクをコピー','Link copied. Paste it in Safari or Chrome.':'リンクをコピーしました。Safari か Chrome に貼り付けてください。',
+ 'Google login was closed before it finished. Tap the button again and choose your account.':'Googleログインが途中で閉じられました。もう一度ボタンを押してアカウントを選んでください。'});
+Object.assign(window.BC_JA,{'You are':'性別','Woman':'女性','Man':'男性','Prefer not to say':'回答しない'});

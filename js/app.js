@@ -42,7 +42,7 @@ const region=()=>profile.region||(TZ==='Asia/Tokyo'?'japan':TZ==='Asia/Kolkata'|
 const inJP=()=>region()==='japan';
 /* English outside Japan: drop Japanese words in brackets and Japan-only prices */
 function loc(x){if(typeof x!=='string'||LANG==='ja')return x;const J=inJP();
- x=x.replace(/₹(\d+) \/ ¥(\d+)/g,(m,a,b)=>J?'¥'+b:'₹'+a);if(J)return x;
+ x=x.replace(/₹([\d,]+) \/ ¥([\d,]+)/g,(m,a,b)=>J?'¥'+b:'₹'+a);if(J)return x;
  return x.replace(/\s*[（(][^)）]*[\u3040-\u30ff\u4e00-\u9fff][^)）]*[)）]/g,'').replace(/,? ?[\u3040-\u30ff\u4e00-\u9fff]+$/,' a gastroenterologist').replace(/Indian and Japanese dishes/g,'Indian home dishes').replace(/ \+ Japanese/g,'')}
 let auth=null,db=null,uid=null,user=null,unsub=null,first=false,guest=false,triedAnon=false;
 try{guest=localStorage.getItem('bc-guest')==='1';profile=JSON.parse(localStorage.getItem('bc-profile')||'{}');products=JSON.parse(localStorage.getItem('bc-products')||'{}');entries=JSON.parse(localStorage.getItem('bc-entries')||'{}');checks=JSON.parse(localStorage.getItem('bc-checks')||'{}');photos=JSON.parse(localStorage.getItem('bc-photos')||'{}')}catch(e){}
@@ -66,7 +66,7 @@ function chrome(on){$('.tabbar').hidden=!on;$('#top').hidden=!on;$('.side').hidd
 function screen(name){chrome(true);$('#boot').hidden=name!=='boot';$('#auth').hidden=name!=='auth';$('#app').hidden=name!=='app'}
 let view='today';
 let ringAnim=true;
-function go(v){const changed=view!==v||!$('[data-view='+v+']').classList.contains('enter');view=v;$$('main .view').forEach(s=>{s.hidden=s.dataset.view!==v;if(s.dataset.view===v&&changed){s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter')}});
+function go(v){document.body.dataset.view=v;const changed=view!==v||!$('[data-view='+v+']').classList.contains('enter');view=v;$$('main .view').forEach(s=>{s.hidden=s.dataset.view!==v;if(s.dataset.view===v&&changed){s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter')}});
  if(v==='today'&&changed){ringAnim=true;renderToday()}
  const tabOf={caredetail:'care',skin:'care',log:'today',plans:'me',admin:'me',privacy:'me',onboard:'today'}[v]||v;
  $$('.tabbar button,#sidenav button').forEach(b=>b.dataset.tab===tabOf?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -96,10 +96,18 @@ scale('back',[[0,0,'None'],[2,2,'Mild'],[4,4,'Medium'],[6,6,'Strong'],[8,8,'Seve
 scale('energy',[[1,1,'Drained'],[2,2,'Tired'],[3,3,'OK'],[4,4,'Good'],[5,5,'Great']]);
 chips('areas',['Cheeks','Jaw','Chin','Forehead','Nose']);chips('hair',[['Low','Little'],'Normal','High','Very high'],1);chips('teeth',['Fine','Sensitive','Gums bleed','Tooth pain']);
 chips('lips',['Fine','Dry','Cracked','Bleeding'],1);chips('period',['On my period']);chips('poop',['None','Hard','Normal','Loose'],1);chips('bloat',[['No','Not at all'],'A little','A lot'],1);chips('ferm',['Curd (dahi)','Idli or dosa','Natto','Miso','Yogurt','Kimchi','Tsukemono']);
+/* gender: period features only for women, or for anyone who picks "Periods" themselves. Men never see them. */
+const SEXES=['Woman','Man','Prefer not to say'];
+const isMan=()=>profile.sex==='Man';
+const periodOn=()=>!isMan()&&(profile.sex==='Woman'||(profile.concerns||[]).includes('Periods'));
+function applySex(pre,user){const sx=picked(pre?'obSex':'sex')[0],man=sx==='Man';
+ const pc=$(`#${pre?'obConcerns':'concerns'} .chip[data-val="Periods"]`);if(pc){pc.hidden=man;if(man)pc.setAttribute('aria-pressed','false')}
+ const fr=$(pre?'#obFeedRow':'#feedRow');if(fr)fr.hidden=man;
+ if(user&&pre&&sx==='Woman'&&pc&&!pc.dataset.auto){pc.dataset.auto='1';pc.setAttribute('aria-pressed','true')}}
 const REGIONS=[['japan','Japan'],['india','India'],['other','Other country']];
 const DIETS=['Vegetarian','Eggetarian','Non-veg','Jain'],CONCERNS=['Acne','Dry skin','Hair fall','Chapped lips','Back pain','Body ache','Teeth','Tummy','Tiredness','Periods'],WAKES=['5:30','6:00','6:30','7:00','7:30','8:00'];
-chips('feed',['Yes','No'],1);chips('diet',DIETS,1);chips('cuisine',['Indian','Japanese','Both'],1);chips('region',REGIONS,1);chips('concerns',CONCERNS);chips('wake',WAKES,1);chips('slept',['Under 5h','5–6h','6–7h','7–8h','8h+'],1);
-chips('obDiet',DIETS,1);chips('obCuisine',['Indian','Japanese','Both'],1);chips('obRegion',REGIONS,1);chips('obConcerns',CONCERNS);chips('obWake',WAKES,1);chips('obFeed',['Yes','No'],1);chips('gpPlan',['Free','Gold','Platinum','Diamond'],1);setPicked('gpPlan',['Gold']);
+chips('feed',['Yes','No'],1);chips('sex',SEXES,1);chips('diet',DIETS,1);chips('cuisine',['Indian','Japanese','Both'],1);chips('region',REGIONS,1);chips('concerns',CONCERNS);chips('wake',WAKES,1);chips('slept',['Under 5h','5–6h','6–7h','7–8h','8h+'],1);
+chips('obDiet',DIETS,1);chips('obSex',SEXES,1);chips('obCuisine',['Indian','Japanese','Both'],1);chips('obRegion',REGIONS,1);chips('obConcerns',CONCERNS);chips('obWake',WAKES,1);chips('obFeed',['Yes','No'],1);chips('gpPlan',['Free','Gold','Platinum','Diamond'],1);setPicked('gpPlan',['Gold']);
 $$('.stepper[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=s.querySelector('output');o.value=o.textContent=Math.max(0,Math.min(15,(+o.textContent||0)+ +b.dataset.d))}));
 
 /* ---------- plan logic ---------- */
@@ -160,12 +168,12 @@ function renderToday(){const now=new Date(),h=now.getHours();
  $('#wNext').textContent=done>=w.G?'Goal reached':w.cur<0?(h<9?'Start with 2 glasses':'Small sips now'):need?`${need} more by ${w.end}:00`:`Next after ${w.end}:00`;
  /* skincare */
  const pm=$('#pmBtn').getAttribute('aria-pressed')==='true',list=pm?r.pm:r.am,doneS=pm?(t.pm||[]):(t.am||[]);
- $('#sType').textContent=skinName(r.type);
+ $('#sType').textContent=`${(t.am||[]).length+(t.pm||[]).length} of ${r.am.length+r.pm.length} done`;
  $('#steps').innerHTML=list.map((s,i)=>`<label><input type="checkbox" data-i="${i}" ${doneS.includes(i)?'checked':''}><span>${esc(s)}</span></label>`).join('');
  /* sleep */
  const wk=(profile.wake||'6:30').split(':').map(Number),wm=wk[0]*60+wk[1];$('#slWind').textContent=hm(wm-510);$('#slBed').textContent=hm(wm-480);$('#slWake').textContent=hm(wm);
  const inv=Object.entries(SL).find(([,v])=>v===t.sleep);setPicked('slept',inv?[inv[0]]:[]);
- const sa=avg(sorted().slice(-7),e=>e.sleep);$('#slAvg').textContent=sa==null?'':`avg ${sa.toFixed(1)}h`;
+ const sa=avg(sorted().slice(-7),e=>e.sleep);$('#slAvg').textContent=t.sleep!=null?(sa==null?'Logged':`avg ${sa.toFixed(1)}h`):'Tap to log';
  /* tips */
  const c=profile.concerns||[],L=sorted().slice(-7),veg=profile.diet==='Vegetarian'||profile.diet==='Jain',egg=profile.diet==='Eggetarian';
  const J=inJP(),tips=[['var(--gut)','Fermented food',J?'One today: curd (dahi), natto, miso soup or plain yogurt.':'One today: curd (dahi), buttermilk (chaas), idli or dosa.'],['var(--gut)','Fibre',J?'Five servings of vegetables and fruit. Dal, seaweed and mushrooms count.':'Five servings of vegetables and fruit. Dal, sprouts and salad count.'],['var(--body)','Move','A 15-minute walk after lunch helps digestion and your back.']];
@@ -175,13 +183,13 @@ function renderToday(){const now=new Date(),h=now.getHours();
  if(c.includes('Body ache'))tips.push(['var(--body)','Body ache','Gentle stretches and short walks often help. If pain is strong or lasts weeks, see a doctor.']);
  if(c.includes('Teeth'))tips.push(['var(--body)','Teeth',!J?'Calcium foods: curd, paneer, ragi, sesame (til).':veg||egg?'Calcium foods: paneer, curd, tofu, sesame, komatsuna.':'Calcium foods: tofu, small fish, yogurt, komatsuna.']);
  if(c.includes('Hair fall'))tips.push(['var(--body)','Hair',!J?(veg?'Protein at every meal: dal, paneer, sprouts. Iron: spinach, rajma, jaggery, dates.':'Protein at every meal: eggs, dal, paneer. Iron: spinach, rajma, jaggery, dates.'):veg?'Protein at every meal: dal, paneer, tofu. Iron: spinach, hijiki.':egg?'Protein at every meal: eggs, dal, paneer, tofu. Iron: spinach, hijiki.':'Protein at every meal: eggs, fish, tofu. Iron: spinach, hijiki.']);
- if(c.includes('Periods'))tips.push(['var(--berry)','Period care','Warmth on your tummy and iron-rich food help on period days. Log your days in Care → Period and cycle.']);
+ if(periodOn())tips.push(['var(--berry)','Period care','Warmth on your tummy and iron-rich food help on period days. Log your days in Care → Period and cycle.']);
  if(c.includes('Tiredness'))tips.push(['var(--body)','Energy','A blood test for iron, B12 and vitamin D can show why you feel tired.']);
  tips.push(['var(--sleep)','Sleep','Phone away 30 minutes before bed.']);
  $('#tips').innerHTML=tips.slice(0,2).map(([col,a,b])=>`<div class="tip"><b><span class="dot" style="background:${col}"></span>${a}</b><p>${b}</p></div>`).join('')}
-$('#legend').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const t=b.dataset.to;if(t==='log')openCheckin();else $('#'+t).scrollIntoView({behavior:'smooth',block:'center'})});
+$('#legend').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const t=b.dataset.to;if(t==='log')openCheckin();else{const c=$('#'+t);if(c.tagName==='DETAILS')c.open=true;c.scrollIntoView({behavior:'smooth',block:'center'})}});
 $('#next').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
- if(a==='water')addWater(1);else if(a==='log')openCheckin();else{$('#'+(a==='pm'?'pmBtn':'amBtn')).click();$('#c-skin').scrollIntoView({behavior:'smooth',block:'center'})}});
+ if(a==='water')addWater(1);else if(a==='log')openCheckin();else{$('#'+(a==='pm'?'pmBtn':'amBtn')).click();$('#c-skin').open=true;$('#c-skin').scrollIntoView({behavior:'smooth',block:'center'})}});
 function addWater(n){const v=Math.max(0,Math.min(glasses(),((entries[today()]||{}).water||0)+n));popDrop=n>0?v-1:-1;saveEntry(today(),{water:v});popDrop=-1;if(n>0){toast(v>=glasses()?'Water goal reached':'Glass added');if(v>=glasses())burst($('#drops'))}}
 $('#wPlus').addEventListener('click',()=>addWater(1));$('#wMinus').addEventListener('click',()=>addWater(-1));
 $('#drops').addEventListener('click',e=>{const b=e.target.closest('.drop');if(!b)return;const i=+b.dataset.i,d=(entries[today()]||{}).water||0,nv=d===i+1?i:i+1;popDrop=nv>d?i:-1;saveEntry(today(),{water:nv});popDrop=-1;if(nv>=glasses()&&d<glasses())burst($('#drops'))});
@@ -265,26 +273,28 @@ const ro=new ResizeObserver(()=>drawCharts());['#mainChart','#skChart'].forEach(
 const DOC=[['blood','Blood test: vitamin D, calcium, iron (ferritin), B12, thyroid'],['ortho','Back: orthopedic clinic (整形外科) or physiotherapist'],['dr','Ask about the stomach muscle gap after pregnancy (diastasis recti)'],['derm','Skin: dermatologist (皮膚科) for cheek and jaw acne'],['dent','Teeth: dentist (歯科) check-up'],['gutdr','Gut: if toilet problems last weeks, 消化器内科'],['show','Show your history (Insights → Copy) to each doctor']];
 let alarmList=[];
 function renderMe(){$('#meName').textContent=(user&&user.displayName)||profile.name||(guest?'Guest':'You');$('#meEmail').textContent=user&&user.email?user.email:guest?'Saved on this phone only':'';
- if(document.activeElement!==$('#pW'))$('#pW').value=profile.weight||'';setPicked('feed',profile.feed==null?[]:[profile.feed?'Yes':'No']);setPicked('diet',profile.diet?[profile.diet]:[]);setPicked('cuisine',[foodMode()]);setPicked('region',[region()]);$('#cuisineRow').hidden=!showFoodMode();setPicked('concerns',profile.concerns);setPicked('wake',[profile.wake||'6:30']);
+ if(document.activeElement!==$('#pW'))$('#pW').value=profile.weight||'';setPicked('feed',profile.feed==null?[]:[profile.feed?'Yes':'No']);setPicked('sex',profile.sex?[profile.sex]:[]);setPicked('diet',profile.diet?[profile.diet]:[]);setPicked('cuisine',[foodMode()]);setPicked('region',[region()]);$('#cuisineRow').hidden=!showFoodMode();setPicked('concerns',profile.concerns);applySex(false);setPicked('wake',[profile.wake||'6:30']);
  const pl=curPlan();$('#meBadge').hidden=pl==='Free';if(pl!=='Free'){$('#meBadge').textContent=pl;$('#meBadge').style.setProperty('--pc',PLAN_C[pl])}
  const wk=(profile.wake||'6:30').split(':').map(Number),wm=wk[0]*60+wk[1];
  alarmList=[[hm(wm),'Wake up: 2 glasses of water'],[hm(Math.max(wm+150,600)),'Water: 1–2 glasses'],['12:30','Lunch, water, 15-minute walk'],['15:00','Water and a stretch'],['18:00','Last water of the day'],[hm(wm-510),'Wind down: phone away, night skincare'],[hm(wm-480),'Bedtime']];
  $('#alarms').innerHTML=alarmList.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
- $('#doc').innerHTML=DOC.map(([k,t])=>`<label><input type="checkbox" data-k="${k}" ${checks[k]?'checked':''}><span>${esc(loc(t))}</span></label>`).join('');
+ $('#doc').innerHTML=DOC.filter(([k])=>!(isMan()&&k==='dr')).map(([k,t])=>`<label><input type="checkbox" data-k="${k}" ${checks[k]?'checked':''}><span>${esc(loc(t))}</span></label>`).join('');
  $('#toAdmin').hidden=!isAdmin();$('#logout').textContent=guest&&!user?'Log in or sign up':'Log out'}
-$('#pSave').addEventListener('click',async()=>{const w=num($('#pW').value);profile={...profile,weight:w||null,feed:picked('feed')[0]?picked('feed')[0]==='Yes':null,diet:picked('diet')[0]||profile.diet||null,food:picked('cuisine')[0]||foodMode(),region:picked('region')[0]||region(),concerns:picked('concerns'),wake:picked('wake')[0]||'6:30',lang:LANG};localSave();renderAll();toast('Saved');await put('profile',profile)});
+$('#pSave').addEventListener('click',async()=>{const w=num($('#pW').value);const sx=picked('sex')[0]||profile.sex||null;profile={...profile,sex:sx,weight:w||null,feed:sx==='Man'?null:picked('feed')[0]?picked('feed')[0]==='Yes':null,diet:picked('diet')[0]||profile.diet||null,food:picked('cuisine')[0]||foodMode(),region:picked('region')[0]||region(),concerns:picked('concerns').filter(c=>sx!=='Man'||c!=='Periods'),wake:picked('wake')[0]||'6:30',lang:LANG};localSave();renderAll();toast('Saved');await put('profile',profile)});
 
+$('#sex').addEventListener('change',()=>applySex(false));$('#obSex').addEventListener('change',()=>applySex(true,true));
 $('#region').addEventListener('change',()=>{const r=picked('region')[0];$('#cuisineRow').hidden=!(r==='japan'||LANG==='ja')});
 $('#obRegion').addEventListener('change',()=>{const r=picked('obRegion')[0];$('#obCuisineRow').hidden=!(r==='japan'||LANG==='ja')});
 /* ---------- onboarding (first time only) ---------- */
 let obShown=false;
 function maybeOnboard(){if(obShown||profile.onboarded||$('#app').hidden||view==='privacy')return;obShown=true;
- setPicked('obDiet',profile.diet?[profile.diet]:[]);setPicked('obCuisine',[foodMode()]);setPicked('obRegion',[region()]);$('#obCuisineRow').hidden=!showFoodMode();setPicked('obConcerns',profile.concerns||[]);setPicked('obWake',[profile.wake||'6:30']);setPicked('obFeed',profile.feed==null?[]:[profile.feed?'Yes':'No']);
+ setPicked('obDiet',profile.diet?[profile.diet]:[]);setPicked('obSex',profile.sex?[profile.sex]:[]);setPicked('obCuisine',[foodMode()]);setPicked('obRegion',[region()]);$('#obCuisineRow').hidden=!showFoodMode();setPicked('obConcerns',profile.concerns||[]);applySex(true);setPicked('obWake',[profile.wake||'6:30']);setPicked('obFeed',profile.feed==null?[]:[profile.feed?'Yes':'No']);
  chrome(false);go('onboard')}
 $('#obStart').addEventListener('click',async()=>{const er=$('#obErr');er.textContent='';
  if(!picked('obDiet')[0]){er.textContent='Please choose what you eat.';return}
  if(!$('#obAgree').checked){er.textContent='Please tick the box to continue.';return}
- profile={...profile,diet:picked('obDiet')[0],region:picked('obRegion')[0]||region(),food:picked('obCuisine')[0]||foodMode(),concerns:picked('obConcerns'),wake:picked('obWake')[0]||'6:30',feed:picked('obFeed')[0]?picked('obFeed')[0]==='Yes':(profile.feed??null),lang:LANG,onboarded:true,agreed:today()};
+ const osx=picked('obSex')[0]||null;profile={...profile,sex:osx,diet:picked('obDiet')[0],region:picked('obRegion')[0]||region(),food:picked('obCuisine')[0]||foodMode(),concerns:picked('obConcerns'),wake:picked('obWake')[0]||'6:30',feed:picked('obFeed')[0]?picked('obFeed')[0]==='Yes':(profile.feed??null),lang:LANG,onboarded:true,agreed:today()};
+ if(osx==='Man'){profile.concerns=profile.concerns.filter(c=>c!=='Periods');profile.feed=null}
  localSave();chrome(true);renderAll();go('today');setTimeout(()=>burst($('#ring')),500);await put('profile',profile)});
 
 /* ---------- plans ---------- */
@@ -296,8 +306,32 @@ const PLANS=[['Free','Free forever',['Daily check-in, water and sleep','Basic sk
 let myPlan=null;
 const curPlan=()=>myPlan&&myPlan.plan&&(!myPlan.until||myPlan.until>=today())?myPlan.plan:'Free';
 function renderPlans(){const cur=curPlan();
- $('#planCards').innerHTML=PLANS.map(([n,price,feats])=>`<div class="plan${n===cur?' cur':''}" style="--pc:${PLAN_C[n]}">${n===cur?'<span class="tag">Current plan</span>':''}<div class="pname"><i></i>${n}</div><div class="price">${loc(price)}</div><ul>${feats.map(f=>`<li>${loc(f)}</li>`).join('')}</ul>${n==='Free'?'':`<button class="btn" type="button" disabled>${n===cur?'Current plan':'Coming soon'}</button>`}${n===cur&&myPlan&&myPlan.until?`<p class="sub">until ${myPlan.until}</p>`:''}</div>`).join('');
+ $('#planCards').innerHTML=PLANS.map(([n,price,feats])=>`<div class="plan${n===cur?' cur':''}" style="--pc:${PLAN_C[n]}">${n===cur?'<span class="tag">Current plan</span>':''}<div class="pname"><i></i>${n}</div><div class="price">${loc(price)}</div><ul>${feats.map(f=>`<li>${loc(f)}</li>`).join('')}</ul>${n==='Free'||n===cur?'':(profile.waitlist||[]).includes(n)?`<button class="btn soft" type="button" data-notify="${n}">${T('On the list ✓')}</button>`:`<button class="btn" type="button" data-notify="${n}">${T('Notify me when it launches')}</button>`}${n===cur&&myPlan&&myPlan.until?`<p class="sub">until ${myPlan.until}</p>`:''}</div>`).join('');
  $('#memberId').textContent=uid||'–'}
+/* waitlist: one email when a paid plan launches. Saved to waitlist/<uid> */
+const okEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+function openNotify(plan){const on=profile.waitlist||[],em=profile.wlEmail||(user&&user.email)||'';
+ openSheet(`<h2 id="sheetTitle">${T('Get one email when it launches')}</h2><p class="sub">${T('Paid plans are not open yet. Join the list and we will email you once when they start.')}</p>
+ <p class="q">${T('Which plans interest you?')}</p><div class="chips" id="wlPlans" style="--c:var(--berry)"></div>
+ <label class="field" style="margin-top:14px">${T('Email')}<input type="email" id="wlEmail" autocomplete="email" inputmode="email" value="${esc(em)}"></label>
+ <label class="agree"><input type="checkbox" id="wlOk"><span>${T('Email me about these plans. I can leave the list any time.')}</span></label>
+ <p class="err" id="wlErr" role="alert"></p>
+ <button class="btn" type="button" id="wlSave">${T('Join the list')}</button>
+ ${on.length?`<div class="center"><button class="link" type="button" id="wlLeave">${T('Leave the list')}</button></div>`:''}
+ <p class="note center" style="margin-top:12px">${T('No payment now. We only use your email for this.')}</p>`,()=>{
+  chips('wlPlans',['Gold','Platinum','Diamond']);['#wlOk','#wlEmail','#wlPlans'].forEach(q=>$(q).addEventListener(q==='#wlEmail'?'input':'change',()=>{$('#wlErr').textContent=''}));setPicked('wlPlans',[...new Set([...on,plan])]);
+  $('#wlSave').addEventListener('click',async()=>{const er=$('#wlErr'),e=$('#wlEmail').value.trim(),pl=picked('wlPlans');er.textContent='';
+   if(!pl.length){er.textContent=T('Choose at least one plan.');return}
+   if(!okEmail(e)){er.textContent=T('Please enter a valid email.');return}
+   if(!$('#wlOk').checked){er.textContent=T('Please tick the box to join.');return}
+   if(!db||!uid){er.textContent=T('Please connect to the internet and log in, then try again.');return}
+   $('#wlSave').disabled=true;
+   try{await db.collection('waitlist').doc(uid).set({email:e,plans:pl,lang:LANG,region:region(),joined:profile.wlJoined||today(),updated:today()})}
+   catch(x){$('#wlSave').disabled=false;er.textContent=T('Could not save. Please try again.');return}
+   profile={...profile,waitlist:pl,wlEmail:e,wlJoined:profile.wlJoined||today()};localSave();put('profile',profile);closeSheet();renderPlans();toast('You are on the list');burst($('#planCards'))});
+  const lv=$('#wlLeave');lv&&lv.addEventListener('click',async()=>{try{if(db&&uid)await db.collection('waitlist').doc(uid).delete()}catch(x){}
+   profile={...profile,waitlist:[]};localSave();put('profile',profile);closeSheet();renderPlans();toast('Removed from the list')})})}
+$('#planCards').addEventListener('click',e=>{const b=e.target.closest('[data-notify]');if(b)openNotify(b.dataset.notify)});
 async function loadMyPlan(){if(!db||!uid)return;try{const d=await db.collection('plans').doc(uid).get();myPlan=d.exists?d.data():null}catch(e){myPlan=null}renderMe();renderPlans()}
 $('#toPlans').addEventListener('click',()=>{backTo='me';go('plans')});
 $('#copyId').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(uid||'');toast('Copied')}catch(x){toast('Copy is not allowed here')}});
@@ -314,7 +348,7 @@ function renderAll(){renderToday();renderCheckin();renderPlate();renderSkin();re
 /* ---------- accounts ---------- */
 let mode='login';
 const aerr=t=>$('#aErr').textContent=t;
-const nice=e=>({'auth/invalid-email':'That email does not look right.','auth/weak-password':'Password needs 6 or more characters.','auth/email-already-in-use':'This email already has an account. Switch to Log in.','auth/invalid-credential':'Email or password is wrong.','auth/wrong-password':'Email or password is wrong.','auth/user-not-found':'No account with this email. Switch to Sign up.','auth/popup-blocked':'The Google window was blocked. Allow pop-ups, or use email.','auth/popup-closed-by-user':'The Google window was closed. Try again.','auth/cancelled-popup-request':'','auth/unauthorized-domain':'This website is not allowed in Firebase yet.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/network-request-failed':'No internet connection.','auth/requires-recent-login':'For safety, log out, log in again, then delete.'}[e&&e.code]??'Something went wrong. Try again.');
+const nice=e=>({'auth/invalid-email':'That email does not look right.','auth/weak-password':'Password needs 6 or more characters.','auth/email-already-in-use':'This email already has an account. Switch to Log in.','auth/invalid-credential':'Email or password is wrong.','auth/wrong-password':'Email or password is wrong.','auth/user-not-found':'No account with this email. Switch to Sign up.','auth/popup-blocked':'The Google window was blocked. Allow pop-ups, or use email.','auth/popup-closed-by-user':'Google login was closed before it finished. Tap the button again and choose your account.','auth/cancelled-popup-request':'','auth/unauthorized-domain':'This website is not allowed in Firebase yet.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/network-request-failed':'No internet connection.','auth/requires-recent-login':'For safety, log out, log in again, then delete.'}[e&&e.code]??'Something went wrong. Try again.');
 function setMode(m){mode=m;const up=m==='signup';aerr('');$('#mLogin').setAttribute('aria-pressed',!up);$('#mSignup').setAttribute('aria-pressed',up);
  $('#nameRow').hidden=!up;$('#pass2Row').hidden=!up;$('#resetRow').hidden=up;$('#aSubmit').textContent=up?'Create account':'Log in';$('#aPass').autocomplete=up?'new-password':'current-password';
  $('#gText').textContent=up?'Sign up with Google':'Continue with Google';$('#aTitle').textContent=up?'Start your daily body check':'Your body, one gentle check a day';
@@ -331,7 +365,16 @@ $('#aForm').addEventListener('submit',async e=>{e.preventDefault();aerr('');if(!
  try{if(mode==='signup'){const r=await auth.createUserWithEmailAndPassword(em,pw);try{await r.user.updateProfile({displayName:$('#aName').value.trim()});r.user.sendEmailVerification().catch(()=>{})}catch(x){}renderAll()}
   else await auth.signInWithEmailAndPassword(em,pw)}catch(err){aerr(nice(err))}
  b.disabled=false;b.textContent=mode==='signup'?'Create account':'Log in'});
-$('#gLogin').addEventListener('click',()=>{aerr('');if(!auth)return aerr('Login is not available right now.');auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>aerr(nice(e)))});
+/* Google login: in-app browsers (Instagram, LINE, Facebook) block Google sign-in, so ask people to open the page in Safari/Chrome.
+   If a popup is blocked, fall back to a full-page redirect. */
+let gBusy=false;
+$('#gLogin').addEventListener('click',async()=>{if(gBusy)return;aerr('');if(!auth)return aerr('Login is not available right now.');
+ const b=$('#gLogin'),lbl=b.querySelector('span');gBusy=true;b.disabled=true;const old=lbl?lbl.textContent:'';if(lbl)lbl.textContent=T('Opening Google…');
+ const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+ try{await auth.signInWithPopup(prov)}catch(e){
+  if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){try{await auth.signInWithRedirect(prov);return}catch(x){aerr(nice(x))}}
+  else aerr(nice(e))}
+ finally{gBusy=false;b.disabled=false;if(lbl)lbl.textContent=old}});
 $('#aReset').addEventListener('click',()=>{const m=$('#aEmail').value.trim();if(!m){$('#aEmail').focus();return aerr('Type your email first, then tap Forgot password.')}
  auth&&auth.sendPasswordResetEmail(m).then(()=>{aerr('');toast('Reset link sent to your email')}).catch(e=>aerr(nice(e)))});
 
@@ -340,7 +383,7 @@ $('#logout').addEventListener('click',async()=>{if(guest&&!user){guest=false;try
  if(auth)await auth.signOut().catch(()=>{});clearLocal();setMode('login');$('#aPass').value='';screen('auth')});
 $('#delAcc').addEventListener('click',async()=>{const b=$('#delAcc'),m=$('#delMsg');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again to delete everything';m.textContent='This cannot be undone.';return}
  const cu=auth&&auth.currentUser,sr=cu&&!cu.isAnonymous&&db?db.collection('stats').doc(cu.uid):null;
- try{const c=store();if(c){const all=await c.get();for(const d of all.docs)await d.ref.delete()}if(sr)await sr.set({deleted:today()},{merge:true}).catch(()=>{});
+ try{const c=store();if(c){const all=await c.get();for(const d of all.docs)await d.ref.delete()}if(db&&cu)await db.collection('waitlist').doc(cu.uid).delete().catch(()=>{});if(sr)await sr.set({deleted:today()},{merge:true}).catch(()=>{});
   if(cu&&!cu.isAnonymous)await cu.delete().catch(async e=>{if(sr)await sr.set({deleted:null},{merge:true}).catch(()=>{});throw e});
   clearLocal();guest=false;user=null;toast('Your data has been deleted');setMode('login');screen('auth')}catch(e){m.textContent=nice(e)}
  delete b.dataset.armed;b.textContent='Delete my account and data'});
@@ -363,8 +406,15 @@ async function loadAdmin(){if(!isAdmin()){go('me');return}$('#aWhen').textConten
   $('#aStats').innerHTML=T.map(([n,l])=>`<div class="tile"><b>${n}</b><span>${l}</span></div>`).join('');
   const ser=[];for(let i=29;i>=0;i--){const d=dayN(i);ser.push({date:d,a:all.filter(x=>(x.days||[]).includes(d)).length,n:acc.filter(x=>x.created===d).length})}
   const mx=Math.max(5,Math.ceil(Math.max(...ser.map(x=>Math.max(x.a,x.n)))/5)*5);chart($('#aChart'),ser,[{f:x=>x.a,c:'#2A86AE'},{f:x=>x.n,c:'#A23D63'}],mx,[0,mx/2,mx]);
-  $('#aWhen').textContent='updated '+new Date().toLocaleTimeString(LOC(), {hour:'2-digit',minute:'2-digit'})}catch(e){$('#aWhen').textContent='Could not load. Check the database rules.'}loadPlanList()}
+  $('#aWhen').textContent='updated '+new Date().toLocaleTimeString(LOC(), {hour:'2-digit',minute:'2-digit'})}catch(e){$('#aWhen').textContent='Could not load. Check the database rules.'}loadPlanList();loadWaitlist()}
 $('#toAdmin').addEventListener('click',()=>go('admin'));
+let wlRows=[];
+async function loadWaitlist(){const el=$('#wlList');try{const s=await db.collection('waitlist').get();wlRows=s.docs.map(d=>d.data()).filter(r=>r.email&&(r.plans||[]).length).sort((a,b)=>(b.joined||'').localeCompare(a.joined||''));
+ const c=p=>wlRows.filter(r=>r.plans.includes(p)).length;
+ $('#wlStats').innerHTML=[[wlRows.length,'people'],[c('Gold'),'Gold'],[c('Platinum'),'Platinum'],[c('Diamond'),'Diamond']].map(([n,l])=>`<div class="tile"><b>${n}</b><span>${l}</span></div>`).join('');
+ el.innerHTML=wlRows.length?wlRows.map(r=>`<div><b data-notr>${esc(r.email)}</b><span>${esc(r.plans.join(', '))} · ${esc(r.region||'')} · ${esc(r.joined||'')}</span></div>`).join(''):'<p class="sub">No one yet.</p>'}
+ catch(e){el.innerHTML='<p class="sub">Could not load. Add the waitlist rule in Firebase.</p>'}}
+$('#wlCopy').addEventListener('click',async()=>{if(!wlRows.length){toast('No emails yet');return}try{await navigator.clipboard.writeText(wlRows.map(r=>r.email).join(', '));toast('Emails copied')}catch(e){toast('Could not copy')}});
 async function loadPlanList(){const el=$('#gpList');try{const s=await db.collection('plans').get(),rows=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.plan&&r.plan!=='Free');
   el.innerHTML=rows.length?rows.map(r=>`<div class="spread"><span><b>${esc(r.plan)}</b><br><span class="sub" data-notr>${esc(r.id.slice(0,10))}…${r.until?' · '+esc(r.until):''}</span></span><button class="link" type="button" data-fill="${esc(r.id)}">Edit</button></div>`).join(''):'<p class="sub">No paid members yet.</p>'}
  catch(e){el.innerHTML='<p class="sub">Could not save. Add the plans rule in Firebase first.</p>'}}
@@ -432,7 +482,7 @@ function ciSections(){const c=profile.concerns||[],has=k=>c.includes(k),none=!c.
  if(none||has('Back pain')||has('Body ache'))S.push(['ciBack','Back or body pain',[['0','None'],['2','Mild'],['4','Medium'],['6','Strong'],['8','Severe']],1]);
  if(none||has('Tummy'))S.push(['ciPoop','Toilet',['None','Hard','Normal','Loose'],1],['ciBloat','Bloating',[['No','Not at all'],'A little','A lot'],1]);
  if(has('Teeth'))S.push(['ciTeeth','Teeth',['Fine','Sensitive','Gums bleed','Tooth pain'],0]);
- if(has('Periods'))S.push(['ciFlow','Period today',[['None','No period'],'Light','Medium','Heavy'],1]);else S.push(['ciPeriod','Period',['On my period'],0]);return S}
+ if(periodOn())S.push(['ciFlow','Period today',[['None','No period'],'Light','Medium','Heavy'],1]);else if(!isMan())S.push(['ciPeriod','Period',['On my period'],0]);return S}
 function openCheckin(face){const e=entries[today()]||{},S=ciSections();let energy=face??e.energy??null;
  openSheet(`<h2 id="sheetTitle">${T('Check in')}</h2><p class="sub">${T('30 seconds. Skip anything you like.')}</p>
  <p class="q">${T('How do you feel today?')}</p><div class="faces" id="ciFaces">${facesHtml(energy)}</div>
@@ -468,7 +518,7 @@ function careStatus(k){const w=last7(),E=w.map(x=>x.e).filter(Boolean),n=f=>E.fi
  else if(k==='cycle'){const ci=cycleInfo();text=ci.text;lvl=w.map(x=>x.e&&x.e.period?1:0)}
  else{const a=avg(E,e=>e.sleep);text=a==null?'No sleep logged this week':'Sleep this week: '+a.toFixed(1)+'h';lvl=w.map(x=>!x.e||x.e.sleep==null?0:x.e.sleep>=7?2:x.e.sleep>=6?1:0.5)}
  return{text,lvl,days:w.map(x=>x.d)}}
-function renderCare(){const mine=profile.concerns||[],list=[...DATA.care].sort((a,b)=>(b.concern.some(c=>mine.includes(c))?1:0)-(a.concern.some(c=>mine.includes(c))?1:0));
+function renderCare(){const mine=profile.concerns||[],list=DATA.care.filter(a=>a.k!=='cycle'||periodOn()).sort((a,b)=>(b.concern.some(c=>mine.includes(c))?1:0)-(a.concern.some(c=>mine.includes(c))?1:0));
  $('#careGrid').innerHTML=list.map(a=>{const t=Lx(a),st=careStatus(a.k),m=a.concern.some(c=>mine.includes(c));
   return`<button type="button" class="ctile${m?' mine':''}" data-care="${a.k}" style="--tint:${a.tint};--col:${a.col}"><span class="dot"></span><b data-notr>${esc(t.t)}</b><span class="sub" data-notr>${esc(t.s)}</span><span class="st">${esc(st.text)}</span></button>`}).join('');
  if(view==='caredetail')renderCareDetail()}
@@ -542,12 +592,15 @@ function renderStreak(){let s=0;for(let i=0;i<400;i++){const e=entries[shift(tod
  const w=last7().map(x=>x.e).filter(Boolean),ci=w.filter(e=>e.energy!=null||e.acne!=null||e.back!=null||e.poop).length,wa=avg(w,e=>e.water),ate=w.reduce((n,e)=>n+((e.ate||[]).length),0);
  $('#streak').innerHTML=`<div class="tile"><b>${s}</b><span>day streak</span></div><div class="tile"><b>${ci}/7</b><span>check-ins this week</span></div><div class="tile"><b>${wa==null?'–':wa.toFixed(1)}</b><span>glasses a day</span></div><div class="tile"><b>${ate}</b><span>healthy dishes eaten</span></div>`}
 
+/* banner photos load only when listed in data.js photos (e.g. "hero", "plans"), so no missing-file errors */
+$$('[data-photo]').forEach(el=>{const id=el.dataset.photo;if((DATA.photos||[]).includes(id)){const i=new Image();i.alt='';i.src=`images/food/${id}.jpg`;i.onerror=()=>i.remove();el.appendChild(i)}});
 /* ---------- start ---------- */
 trAll();
 function enterApp(){screen('app');renderAll();if(location.hash==='#privacy'){backTo=(user||guest)?'today':'auth';if(!(user||guest))chrome(false);go('privacy')}else{go('today');if(!auth)maybeOnboard()}}
 if(/Instagram|FBAN|FBAV/i.test(navigator.userAgent))$('#igNote').hidden=false;
 const cfgOk=window.firebase&&FIREBASE_CONFIG.apiKey;
 if(cfgOk){try{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore()}catch(e){auth=null;db=null}}
+if(auth&&auth.getRedirectResult)auth.getRedirectResult().catch(e=>aerr(nice(e)));
 if(auth&&guest){guest=false;clearLocal()}
 if(!auth){guest=true;enterApp()}
 else{
