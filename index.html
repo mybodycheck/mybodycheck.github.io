@@ -28,7 +28,7 @@
   <div class="brand"><img class="mark" src="images/icon.svg" alt="">My Body Check</div>
   <h1 id="aTitle">Your body, one gentle check a day</h1>
   <p id="aSub">Water, skin, gut and sleep in one place, with a plan for today.</p>
-  <div class="foodshot" role="img" aria-label="Healthy Indian and Japanese home food"><img src="images/food/hero.jpg" alt="" onerror="this.remove()"></div>
+  <div class="foodshot" role="img" aria-label="Healthy Indian and Japanese home food" data-photo="hero"></div>
   <ul class="feats">
    <li><span class="dot" style="background:var(--water)"></span>A plan for today: water, skincare and sleep times</li>
    <li><span class="dot" style="background:var(--body)"></span>Log how you feel in one minute, just by tapping</li>
@@ -90,24 +90,24 @@
    <div id="plate"></div>
   </div>
 
-  <div class="card w4" id="c-water">
-   <div class="head"><span class="ico" style="background:#E4F1F7;color:var(--water)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c3.3 4.2 6.5 8 6.5 11.5a6.5 6.5 0 0 1-13 0c0-3.5 3.2-7.3 6.5-11.5z"/></svg></span><h3>Water</h3><span class="sub" id="wText"></span></div>
+  <details class="card w4 fold" id="c-water">
+   <summary class="head"><span class="ico" style="background:#E4F1F7;color:var(--water)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c3.3 4.2 6.5 8 6.5 11.5a6.5 6.5 0 0 1-13 0c0-3.5 3.2-7.3 6.5-11.5z"/></svg></span><h3>Water</h3><span class="sub" id="wText"></span><span class="chev" aria-hidden="true"></span></summary>
    <div class="drops" id="drops"></div>
    <div class="spread"><span class="sub" id="wNext"></span><div class="stepper"><button type="button" id="wMinus" aria-label="Remove a glass">−</button><button class="btn small" type="button" id="wPlus" style="width:auto;height:44px">+ Glass</button></div></div>
-  </div>
+  </details>
 
-  <div class="card w4" id="c-skin">
-   <div class="head"><span class="ico" style="background:#FBE3EC;color:var(--skin)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10.5" r="1" fill="currentColor"/><circle cx="15" cy="10.5" r="1" fill="currentColor"/><path d="M9 15c1.7 1.3 4.3 1.3 6 0" stroke-linecap="round"/></svg></span><h3>Skincare</h3><span class="sub" id="sType"></span></div>
+  <details class="card w4 fold" id="c-skin">
+   <summary class="head"><span class="ico" style="background:#FBE3EC;color:var(--skin)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10.5" r="1" fill="currentColor"/><circle cx="15" cy="10.5" r="1" fill="currentColor"/><path d="M9 15c1.7 1.3 4.3 1.3 6 0" stroke-linecap="round"/></svg></span><h3>Skincare</h3><span class="sub" id="sType"></span><span class="chev" aria-hidden="true"></span></summary>
    <div class="seg sm" role="group"><button type="button" id="amBtn" aria-pressed="true">Morning</button><button type="button" id="pmBtn" aria-pressed="false">Night</button></div>
    <div class="check" id="steps"></div>
-  </div>
+  </details>
 
-  <div class="card w4" id="c-sleep">
-   <div class="head"><span class="ico" style="background:#E6EAF6;color:var(--sleep)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><h3>Sleep</h3><span class="sub" id="slAvg"></span></div>
+  <details class="card w4 fold" id="c-sleep">
+   <summary class="head"><span class="ico" style="background:#E6EAF6;color:var(--sleep)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><h3>Sleep</h3><span class="sub" id="slAvg"></span><span class="chev" aria-hidden="true"></span></summary>
    <div class="tiles" style="margin-bottom:12px"><div class="tile"><b id="slWind">22:00</b><span>phone away</span></div><div class="tile"><b id="slBed">22:30</b><span>in bed</span></div><div class="tile"><b id="slWake">6:30</b><span>wake up</span></div></div>
    <p class="q">Last night I slept</p>
    <div class="chips" id="slept"></div>
-  </div>
+  </details>
 
   <div class="w12">
    <h3 style="margin:6px 2px 10px">For you today</h3>
@@ -120,17 +120,18 @@
  <section class="view" id="v-onboard" data-view="onboard" hidden>
   <div class="card w12 obcard">
    <div class="brand" style="margin-bottom:14px"><img class="mark" src="images/icon.svg" alt="">My Body Check</div>
-   <div class="foodshot sm" role="img" aria-label="Healthy Indian and Japanese home food"><img src="images/food/hero.jpg" alt="" onerror="this.remove()"></div>
+   <div class="foodshot sm" role="img" aria-label="Healthy Indian and Japanese home food" data-photo="hero"></div>
    <h2>Welcome! Let's set up your plan</h2>
    <p class="sub" style="margin:6px 0 16px">Takes 30 seconds. You can change this later in Me.</p>
    <p class="q">Language</p>
    <div class="seg sm langseg" role="group" aria-label="Language" data-notr style="max-width:260px"><button type="button" data-lang="en">English</button><button type="button" data-lang="ja">日本語</button></div>
+   <p class="q">You are</p><div class="chips" id="obSex" style="--c:var(--berry)"></div>
    <p class="q">What do you eat?</p><div class="chips" id="obDiet" style="--c:var(--gut)"></div>
    <p class="q">Where do you live?</p><div class="chips" id="obRegion" style="--c:var(--gut)"></div>
    <div id="obCuisineRow"><p class="q">Which food do you want to see?</p><div class="chips" id="obCuisine" style="--c:var(--berry)"></div></div>
    <p class="q">What do you want to care for?</p><div class="chips" id="obConcerns"></div>
    <p class="q">When do you wake up?</p><div class="chips" id="obWake" style="--c:var(--sleep)"></div>
-   <p class="q">Breastfeeding now?</p><div class="chips" id="obFeed"></div>
+   <div id="obFeedRow"><p class="q">Breastfeeding now?</p><div class="chips" id="obFeed"></div></div>
    <label class="agree"><input type="checkbox" id="obAgree"><span>I understand this app gives general wellness tips, not medical advice, and I will see a doctor for medical problems.</span></label>
    <p class="err" id="obErr" role="alert"></p>
    <button class="btn" type="button" id="obStart" style="margin-top:12px">Start</button>
@@ -140,7 +141,7 @@
  <!-- PLANS -->
  <section class="view" id="v-plans" data-view="plans" hidden>
   <div class="row w12"><button class="link" type="button" data-back>‹ Back</button></div>
-  <div class="foodshot wide w12" role="img" aria-label="Healthy Indian and Japanese home food"><img src="images/food/plans.jpg" alt="" onerror="this.remove()"></div>
+  <div class="foodshot wide w12" role="img" aria-label="Healthy Indian and Japanese home food" data-photo="plans"></div>
   <div class="w12"><h2>Plans</h2><p class="sub" style="margin-top:4px">Premium plans are coming soon. Everything in Free stays free.</p></div>
   <div class="plans w12" id="planCards"></div>
   <div class="card w12" id="memberCard"><div class="head"><h3>Your member ID</h3><button class="link" type="button" id="copyId">Copy</button></div><p class="mono" id="memberId" data-notr></p><p class="sub" style="margin-top:6px">Share this ID when you pay, so we can switch on your plan.</p></div>
@@ -228,10 +229,11 @@
    <div class="head"><h3>About me</h3></div>
    <div class="form">
     <label class="field">Body weight (kg)<input type="number" id="pW" inputmode="decimal"></label>
+    <p class="q" style="margin:4px 0 0">You are</p><div class="chips" id="sex" style="--c:var(--berry)"></div>
     <p class="q" style="margin:4px 0 0">Diet</p><div class="chips" id="diet" style="--c:var(--gut)"></div>
     <p class="q" style="margin:4px 0 0">I live in</p><div class="chips" id="region" style="--c:var(--gut)"></div>
     <div id="cuisineRow" class="form"><p class="q" style="margin:4px 0 0">Food to show</p><div class="chips" id="cuisine" style="--c:var(--berry)"></div></div>
-    <p class="q" style="margin:4px 0 0">Breastfeeding now?</p><div class="chips" id="feed"></div>
+    <div id="feedRow" class="form"><p class="q" style="margin:4px 0 0">Breastfeeding now?</p><div class="chips" id="feed"></div></div>
     <p class="q" style="margin:4px 0 0">I want to improve</p><div class="chips" id="concerns"></div>
     <p class="q" style="margin:4px 0 0">I wake up at</p><div class="chips" id="wake" style="--c:var(--sleep)"></div>
     <button class="btn" type="button" id="pSave" style="margin-top:6px">Save</button>
@@ -271,6 +273,7 @@
    </div>
   </div>
   <div class="card"><div class="head"><h3>Members with a plan</h3></div><div class="hist" id="gpList"></div></div>
+  <div class="card"><div class="head"><h3>Plan waitlist</h3><button class="link" type="button" id="wlCopy">Copy emails</button></div><div class="tiles four" id="wlStats"></div><div class="hist" id="wlList" style="margin-top:12px"></div><p class="note" style="margin-top:10px">When a plan launches, send one email to these people (BCC), then stop. Only email people about the plans they chose.</p></div>
   <p class="note">Only dates are counted, never anyone's health data.</p>
  </section>
 
@@ -283,6 +286,7 @@
    <p><b>Where:</b> with an account, in a secure Google Firebase database. Without an account, only on your phone.</p>
    <p><b>Why:</b> only to show you your own plan, history and patterns.</p>
    <p><b>Who can see it:</b> only you. Your data is never sold or shared. The app owner can technically reach the database to fix problems, but will not look at or share your data unless the law requires it.</p>
+   <p><b>Plan waitlist:</b> if you join, we save your email and the plans you chose, and email you only about those plans. Leave the list any time on the Plans page.</p>
    <p><b>Usage counts:</b> the app counts which days it was opened and when accounts are made or deleted, with no name, email or health data.</p>
    <p><b>Your control:</b> delete everything at any time with the button below.</p>
    <p><b>Health:</b> general wellness tips only. It does not diagnose or treat illness.</p>
@@ -305,7 +309,7 @@
 
  <!-- FOOD -->
  <section class="view" id="v-food" data-view="food" hidden>
-  <div class="foodshot wide slim w12" role="img" aria-label="Healthy home food"><img src="images/food/hero.jpg" alt="" onerror="this.remove()"></div>
+  <div class="foodshot wide slim w12" role="img" aria-label="Healthy home food" data-photo="hero"></div>
   <div class="w12"><h2>Food</h2><p class="sub" style="margin-top:4px" id="fdSub"></p></div>
   <div class="w12 foodfilters">
    <div class="seg three" id="fdMode" role="group" aria-label="Food to show"><button type="button" data-mode="Indian">Indian</button><button type="button" data-mode="Japanese">Japanese</button><button type="button" data-mode="Both">Both</button></div>
