@@ -21,7 +21,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9.8">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 <div class="shell">
@@ -149,7 +149,7 @@
    <p class="q">What do you want to care for?</p><div class="chips" id="obConcerns"></div>
    <p class="q">When do you wake up?</p><div class="seg two wakemode" id="obWakeMode" role="group" aria-label="Work pattern"><button type="button" data-mode="day">Day time</button><button type="button" data-mode="night">Night shift</button></div>
    <div class="wakestep" id="obWake" role="group" aria-label="Wake-up time"><button type="button" data-d="-30" aria-label="30 minutes earlier">−</button><output aria-live="polite">6:30</output><button type="button" data-d="30" aria-label="30 minutes later">+</button></div><p class="wakehint" id="obWakeHint"></p>
-   <div id="obFeedRow"><p class="q">Pregnant or a new mother? <span class="opt">Optional. Tick only if it applies.</span></p><div class="chips" id="obFeed"></div></div>
+   <div id="obFeedRow"><p class="q">Pregnant or a new mother? <span class="opt">Optional. Leave “None of these” if it doesn’t apply.</span></p><div class="chips" id="obFeed"></div></div>
    <label class="agree"><input type="checkbox" id="obAgree"><span>I understand this app gives general wellness tips, not medical advice, and I will see a doctor for medical problems.</span></label>
    <p class="err" id="obErr" role="alert"></p>
    <button class="btn" type="button" id="obStart" style="margin-top:12px">Start</button>
@@ -251,7 +251,7 @@
     <p class="q" style="margin:4px 0 0">Diet</p><div class="chips" id="diet" style="--c:var(--gut)"></div>
     <p class="q" style="margin:4px 0 0">I live in</p><div class="chips" id="region" style="--c:var(--gut)"></div>
     <div id="cuisineRow" class="form"><p class="q" style="margin:4px 0 0">Food to show</p><div class="chips" id="cuisine" style="--c:var(--berry)"></div></div>
-    <div id="feedRow" class="form"><p class="q" style="margin:4px 0 0">Pregnant or a new mother? <span class="opt">Optional. Tick only if it applies.</span></p><div class="chips" id="feed"></div></div>
+    <div id="feedRow" class="form"><p class="q" style="margin:4px 0 0">Pregnant or a new mother? <span class="opt">Optional. Leave “None of these” if it doesn’t apply.</span></p><div class="chips" id="feed"></div></div>
     <p class="q" style="margin:4px 0 0">I want to improve</p><div class="chips" id="concerns"></div>
     <p class="q" style="margin:4px 0 0">I wake up at</p><div class="seg two wakemode" id="wakeMode" role="group" aria-label="Work pattern"><button type="button" data-mode="day">Day time</button><button type="button" data-mode="night">Night shift</button></div>
    <div class="wakestep" id="wake" role="group" aria-label="Wake-up time"><button type="button" data-d="-30" aria-label="30 minutes earlier">−</button><output aria-live="polite">6:30</output><button type="button" data-d="30" aria-label="30 minutes later">+</button></div><p class="wakehint" id="wakeHint"></p>
@@ -370,9 +370,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 
-<script src="js/config.js?v=9.8"></script>
-<script src="js/lang-ja.js?v=9.8"></script>
-<script src="js/data.js?v=9.8"></script>
-<script src="js/app.js?v=9.8"></script>
+<script src="js/config.js?v=10"></script>
+<script src="js/lang-ja.js?v=10"></script>
+<script src="js/data.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>
