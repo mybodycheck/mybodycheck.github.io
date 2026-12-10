@@ -132,7 +132,10 @@ function fixConcerns(){const c=profile.concerns;if(c&&c.includes('Body ache'))pr
 const REGIONS=[['japan','Japan'],['india','India'],['other','Other country']];
 const DIETS=['Vegetarian','Eggetarian','Non-veg','Jain'],CONCERNS=['Acne','Dry skin','Hair fall','Chapped lips',['Back pain','Back or body pain'],'Teeth','Tummy','Tiredness','Manage weight','Periods'],WAKES=['5:30','6:00','6:30','7:00','7:30','8:00','9:00','10:00','11:00','12:00',['other','Night shift / other time']];
 chips('feed',STAGES);chips('sex',SEXES,2);chips('diet',DIETS,2);chips('cuisine',['Indian','Japanese','Both'],2);chips('region',REGIONS,2);chips('concerns',CONCERNS);chips('slept',['Under 5h','5–6h','6–7h','7–8h','8h+'],1);
-chips('obDiet',DIETS,2);chips('obSex',SEXES,2);chips('obCuisine',['Indian','Japanese','Both'],2);chips('obRegion',REGIONS,2);chips('obConcerns',CONCERNS);chips('obFeed',STAGES);chips('gpPlan',['Free','Gold','Platinum','Diamond'],1);setPicked('gpPlan',['Gold']);
+chips('obDiet',DIETS,2);chips('obSex',SEXES,2);chips('obCuisine',['Indian','Japanese','Both'],2);chips('obRegion',REGIONS,2);chips('obConcerns',CONCERNS);chips('obFeed',STAGES);
+/* v9.7: Pregnant can't be ticked together with New mother / Breastfeeding */
+['feed','obFeed'].forEach(id=>$('#'+id).addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;setTimeout(()=>{if(c.getAttribute('aria-pressed')!=='true')return;
+ $$(`#${id} .chip`).forEach(o=>{if(o!==c&&((c.dataset.val==='Pregnant')!==(o.dataset.val==='Pregnant')))o.setAttribute('aria-pressed','false')})},0)}));chips('gpPlan',['Free','Gold','Platinum','Diamond'],1);setPicked('gpPlan',['Gold']);
 $$('.stepper[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=s.querySelector('output');o.value=o.textContent=Math.max(0,Math.min(15,(+o.textContent||0)+ +b.dataset.d))}));
 
 /* ---------- plan logic ---------- */
