@@ -206,3 +206,12 @@ window.BC_JA_PAT.push(
  [/^All done\. (\d+) days in a row!$/,m=>`全部できました。${m[1]}日連続！`],
  [/^(\d+)-day streak! Amazing\.$/,m=>`${m[1]}日連続！すごい！`]
 );
+
+/* v8.1 */
+Object.assign(window.BC_JA,{'Back or body pain':'腰・体の痛み','Back and body pain':'腰・体の痛み','Back, neck, shoulders and muscle aches':'腰・首・肩・筋肉の痛み',
+ 'Not tracked yet this week':'今週はまだ記録なし',
+ 'Try it first, no account needed':'まずは試してみる（登録不要）','Your data stays on this phone. You can create an account later and keep it.':'データはこの端末にだけ保存されます。あとでアカウントを作っても引き継げます。',
+ 'Create free account':'無料アカウントを作成',
+ 'Your progress is saved only on this phone. Create a free account to keep it safe.':'記録はこの端末にだけ保存されています。無料アカウントを作って安全に保存しましょう。',
+ 'You are trying My Body Check. Create a free account any time to keep your progress.':'お試し中です。無料アカウントを作れば記録をずっと残せます。'});
+window.BC_JA_PAT.push([/^Acne this week: (mild|medium|strong) \(([\d.]+)\/5\)$/,m=>`今週のニキビ：${{mild:'軽い',medium:'中くらい',strong:'強い'}[m[1]]}（${m[2]}/5）`]);

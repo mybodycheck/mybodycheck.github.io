@@ -104,8 +104,10 @@ function applySex(pre,user){const sx=picked(pre?'obSex':'sex')[0],man=sx==='Man'
  const pc=$(`#${pre?'obConcerns':'concerns'} .chip[data-val="Periods"]`);if(pc){pc.hidden=man;if(man)pc.setAttribute('aria-pressed','false')}
  const fr=$(pre?'#obFeedRow':'#feedRow');if(fr)fr.hidden=man;
  if(user&&pre&&sx==='Woman'&&pc&&!pc.dataset.auto){pc.dataset.auto='1';pc.setAttribute('aria-pressed','true')}}
+/* old "Body ache" choice is now part of "Back or body pain" */
+function fixConcerns(){const c=profile.concerns;if(c&&c.includes('Body ache'))profile.concerns=[...new Set(c.map(x=>x==='Body ache'?'Back pain':x))]}
 const REGIONS=[['japan','Japan'],['india','India'],['other','Other country']];
-const DIETS=['Vegetarian','Eggetarian','Non-veg','Jain'],CONCERNS=['Acne','Dry skin','Hair fall','Chapped lips','Back pain','Body ache','Teeth','Tummy','Tiredness','Periods'],WAKES=['5:30','6:00','6:30','7:00','7:30','8:00'];
+const DIETS=['Vegetarian','Eggetarian','Non-veg','Jain'],CONCERNS=['Acne','Dry skin','Hair fall','Chapped lips',['Back pain','Back or body pain'],'Teeth','Tummy','Tiredness','Periods'],WAKES=['5:30','6:00','6:30','7:00','7:30','8:00'];
 chips('feed',['Yes','No'],1);chips('sex',SEXES,1);chips('diet',DIETS,1);chips('cuisine',['Indian','Japanese','Both'],1);chips('region',REGIONS,1);chips('concerns',CONCERNS);chips('wake',WAKES,1);chips('slept',['Under 5h','5–6h','6–7h','7–8h','8h+'],1);
 chips('obDiet',DIETS,1);chips('obSex',SEXES,1);chips('obCuisine',['Indian','Japanese','Both'],1);chips('obRegion',REGIONS,1);chips('obConcerns',CONCERNS);chips('obWake',WAKES,1);chips('obFeed',['Yes','No'],1);chips('gpPlan',['Free','Gold','Platinum','Diamond'],1);setPicked('gpPlan',['Gold']);
 $$('.stepper[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=s.querySelector('output');o.value=o.textContent=Math.max(0,Math.min(15,(+o.textContent||0)+ +b.dataset.d))}));
@@ -125,7 +127,7 @@ function skinType(e){if(!e)return null;const m=e.moist,o=e.oil,to=e.toil;if(m==n
  return['Normal','Balanced skin. Keep it simple: gentle wash, moisturiser, sunscreen.']}
 const skinName=t=>t?t+' skin':'';
 const lastSkin=()=>sorted().reverse().find(e=>e.moist!=null||e.oil!=null||e.toil!=null);
-function routine(){const st=skinType(lastSkin()),t=st?st[0]:null,L=sorted().reverse()[0],acne=(L&&L.acne>=2)||(profile.concerns||[]).includes('Acne');
+function routine(){const st=skinType(lastSkin()),t=st?st[0]:(profile.concerns||[]).includes('Dry skin')?'Dry':null,L=sorted().reverse()[0],acne=(L&&L.acne>=2)||(profile.concerns||[]).includes('Acne');
  const clean={Dry:'Lukewarm water or a mild cream cleanser',Oily:'Gentle foaming cleanser, no scrub',Combination:'Gentle foaming cleanser, mainly forehead and nose','Dehydrated oily':'Gentle low-foam cleanser'}[t]||'Gentle cleanser';
  const moist={Dry:'Rich cream with ceramides',Oily:'Light oil-free gel moisturiser',Combination:'Gel on T-zone, cream on cheeks','Dehydrated oily':'Hydrating gel with hyaluronic acid'}[t]||'Light moisturiser';
  const am=[clean,moist,'Sunscreen SPF 30+, even when cloudy'],pm=['Wash off sunscreen and makeup'];
@@ -334,7 +336,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if
 $('#doc').addEventListener('change',e=>{const k=e.target.dataset.k;checks[k]=e.target.checked;localSave();put('checklist',{...checks})});
 $('#copyAl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(alarmList.map(([a,b])=>a+'  '+b).join('\n'));toast('Copied')}catch(x){toast('Copy is not allowed here')}});
 
-function renderAll(){renderToday();renderCheckin();renderPlate();renderSkin();renderInsights();renderStreak();renderMe();renderPlans();renderCare();if(view==='food')renderFood();drawCharts()}
+function renderAll(){fixConcerns();renderGuestBar();renderToday();renderCheckin();renderPlate();renderSkin();renderInsights();renderStreak();renderMe();renderPlans();renderCare();if(view==='food')renderFood();drawCharts()}
 
 /* ---------- accounts ---------- */
 let mode='login';
@@ -501,13 +503,13 @@ $('#fab').addEventListener('click',()=>openCheckin());
 let careKey='skin';
 const last7=()=>{const out=[];for(let i=6;i>=0;i--){const d=shift(today(),-i);out.push({d,e:entries[d]||null})}return out};
 function careStatus(k){const w=last7(),E=w.map(x=>x.e).filter(Boolean),n=f=>E.filter(f).length;let text,lvl;
- if(k==='skin'){const a=avg(E,e=>e.acne);text=a==null?'No check-ins this week':'Acne this week: '+a.toFixed(1)+'/5';lvl=w.map(x=>!x.e||x.e.acne==null?0:x.e.acne<=1?2:x.e.acne<=3?1:0.5)}
- else if(k==='hair'){const c=n(e=>e.hair==='High'||e.hair==='Very high');text=E.some(e=>e.hair)?c+(c===1?' high hair-fall day this week':' high hair-fall days this week'):'No check-ins this week';lvl=w.map(x=>!x.e||!x.e.hair?0:/High/.test(x.e.hair)?0.5:2)}
- else if(k==='lips'){const c=n(e=>e.lips&&e.lips!=='Fine');text=E.some(e=>e.lips)?c+(c===1?' dry-lip day this week':' dry-lip days this week'):'No check-ins this week';lvl=w.map(x=>!x.e||!x.e.lips?0:x.e.lips==='Fine'?2:x.e.lips==='Dry'?1:0.5)}
- else if(k==='back'){const a=avg(E,e=>e.back);text=a==null?'No check-ins this week':'Pain this week: '+a.toFixed(1)+'/10';lvl=w.map(x=>!x.e||x.e.back==null?0:x.e.back<=2?2:x.e.back<=5?1:0.5)}
- else if(k==='gut'){const c=n(e=>e.poop==='Normal');text=E.some(e=>e.poop)?c+'/7 normal toilet days':'No check-ins this week';lvl=w.map(x=>!x.e||!x.e.poop?0:x.e.poop==='Normal'?2:1)}
+ if(k==='skin'){const a=avg(E,e=>e.acne);text=a==null?'Not tracked yet this week':'Acne this week: '+(a<1.5?'mild':a<3?'medium':'strong')+' ('+a.toFixed(1)+'/5)';lvl=w.map(x=>!x.e||x.e.acne==null?0:x.e.acne<=1?2:x.e.acne<=3?1:0.5)}
+ else if(k==='hair'){const c=n(e=>e.hair==='High'||e.hair==='Very high');text=E.some(e=>e.hair)?c+(c===1?' high hair-fall day this week':' high hair-fall days this week'):'Not tracked yet this week';lvl=w.map(x=>!x.e||!x.e.hair?0:/High/.test(x.e.hair)?0.5:2)}
+ else if(k==='lips'){const c=n(e=>e.lips&&e.lips!=='Fine');text=E.some(e=>e.lips)?c+(c===1?' dry-lip day this week':' dry-lip days this week'):'Not tracked yet this week';lvl=w.map(x=>!x.e||!x.e.lips?0:x.e.lips==='Fine'?2:x.e.lips==='Dry'?1:0.5)}
+ else if(k==='back'){const a=avg(E,e=>e.back);text=a==null?'Not tracked yet this week':'Pain this week: '+a.toFixed(1)+'/10';lvl=w.map(x=>!x.e||x.e.back==null?0:x.e.back<=2?2:x.e.back<=5?1:0.5)}
+ else if(k==='gut'){const c=n(e=>e.poop==='Normal');text=E.some(e=>e.poop)?c+'/7 normal toilet days':'Not tracked yet this week';lvl=w.map(x=>!x.e||!x.e.poop?0:x.e.poop==='Normal'?2:1)}
  else if(k==='cycle'){const ci=cycleInfo();text=ci.text;lvl=w.map(x=>x.e&&x.e.period?1:0)}
- else{const a=avg(E,e=>e.sleep);text=a==null?'No sleep logged this week':'Sleep this week: '+a.toFixed(1)+'h';lvl=w.map(x=>!x.e||x.e.sleep==null?0:x.e.sleep>=7?2:x.e.sleep>=6?1:0.5)}
+ else{const a=avg(E,e=>e.sleep);text=a==null?'Not tracked yet this week':'Sleep this week: '+a.toFixed(1)+'h';lvl=w.map(x=>!x.e||x.e.sleep==null?0:x.e.sleep>=7?2:x.e.sleep>=6?1:0.5)}
  return{text,lvl,days:w.map(x=>x.d)}}
 function renderCare(){const mine=profile.concerns||[],list=DATA.care.filter(a=>a.k!=='cycle'||periodOn()).sort((a,b)=>(b.concern.some(c=>mine.includes(c))?1:0)-(a.concern.some(c=>mine.includes(c))?1:0));
  $('#careGrid').innerHTML=list.map(a=>{const t=Lx(a),st=careStatus(a.k),m=a.concern.some(c=>mine.includes(c));
@@ -654,6 +656,10 @@ function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...pro
   const ww=$('#wWater');ww&&ww.addEventListener('click',()=>{addWater(1);burst(ww);openWelcome(2)});
   const wi=$('#wInstall');wi&&wi.addEventListener('click',async()=>{try{deferredInstall.prompt();await deferredInstall.userChoice}catch(e){}deferredInstall=null;openWelcome(3)});
   $$('#sheetBody [data-w]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.w;if(v==='done'){closeSheet();$('#sheetBody').classList.remove('welcome');go('today');burst($('#next'))}else openWelcome(+v)}))})}
+$('#tryBtn').addEventListener('click',()=>{guest=true;try{localStorage.setItem('bc-guest','1')}catch(e){}enterApp();if(auth&&!triedAnon){triedAnon=true;auth.signInAnonymously().catch(()=>{})}});
+function renderGuestBar(){const g=guest&&!user,el=$('#guestBar');if(!el)return;el.hidden=!g;
+ if(g){const d=Object.keys(entries).length;$('#guestText').textContent=T(d>=2?'Your progress is saved only on this phone. Create a free account to keep it safe.':'You are trying My Body Check. Create a free account any time to keep your progress.')}}
+$('#guestSignup').addEventListener('click',()=>{setMode('signup');screen('auth');window.scrollTo(0,0)});
 function renderStreak(){let s=streakDays();
  const w=last7().map(x=>x.e).filter(Boolean),ci=w.filter(e=>e.energy!=null||e.acne!=null||e.back!=null||e.poop).length,wa=avg(w,e=>e.water),ate=w.reduce((n,e)=>n+((e.ate||[]).length),0);
  $('#streak').innerHTML=`<div class="tile"><b>${s}</b><span>day streak</span></div><div class="tile"><b>${ci}/7</b><span>check-ins this week</span></div><div class="tile"><b>${wa==null?'–':wa.toFixed(1)}</b><span>glasses a day</span></div><div class="tile"><b>${ate}</b><span>healthy dishes eaten</span></div>`}
@@ -662,12 +668,11 @@ function renderStreak(){let s=streakDays();
 $$('[data-photo]').forEach(el=>{const id=el.dataset.photo;if((DATA.photos||[]).includes(id)){const i=new Image();i.alt='';i.src=`images/food/${id}.jpg`;i.onerror=()=>i.remove();el.appendChild(i)}});
 /* ---------- start ---------- */
 trAll();
-function enterApp(){screen('app');renderAll();if(location.hash==='#privacy'){backTo=(user||guest)?'today':'auth';if(!(user||guest))chrome(false);go('privacy')}else{go('today');if(!auth)maybeOnboard()}}
+function enterApp(){screen('app');renderAll();if(location.hash==='#privacy'){backTo=(user||guest)?'today':'auth';if(!(user||guest))chrome(false);go('privacy')}else{go('today');if(!auth||guest)maybeOnboard()}}
 if(/Instagram|FBAN|FBAV/i.test(navigator.userAgent))$('#igNote').hidden=false;
 const cfgOk=window.firebase&&FIREBASE_CONFIG.apiKey;
 if(cfgOk){try{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore()}catch(e){auth=null;db=null}}
 if(auth&&auth.getRedirectResult)auth.getRedirectResult().catch(e=>aerr(nice(e)));
-if(auth&&guest){guest=false;clearLocal()}
 if(!auth){guest=true;enterApp()}
 else{
  if(guest)enterApp();
