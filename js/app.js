@@ -101,7 +101,7 @@ scale('acne',[[0,0,'Clear'],[1,1,'Few'],[2,2,'Some'],[3,3,'Many'],[4,4,'Lots'],[
 scale('back',[[0,0,'None'],[2,2,'Mild'],[4,4,'Medium'],[6,6,'Strong'],[8,8,'Severe'],[10,10,'Worst']]);
 scale('energy',[[1,1,'Drained'],[2,2,'Tired'],[3,3,'OK'],[4,4,'Good'],[5,5,'Great']]);
 chips('areas',['Cheeks','Jaw','Chin','Forehead','Nose']);chips('hair',[['Low','Little'],'Normal','High','Very high'],1);chips('teeth',['Fine','Sensitive','Gums bleed','Tooth pain']);
-chips('lips',['Fine','Dry','Cracked','Bleeding'],1);chips('period',['On my period']);chips('poop',['None','Hard','Normal','Loose'],1);chips('bloat',[['No','Not at all'],'A little','A lot'],1);chips('ferm',['Curd (dahi)','Idli or dosa','Natto','Miso','Yogurt','Kimchi','Tsukemono']);
+chips('lips',['Fine','Dry','Cracked','Bleeding'],1);chips('period',['On my period']);chips('poop',['None','Hard','Normal','Loose'],1);chips('bloat',[['No','Not at all'],'A little','A lot'],1);chips('ferm',['Curd (dahi)','Buttermilk (chaas)','Idli or dosa','Yogurt','Natto','Miso','Tsukemono','Kimchi']);
 /* gender: period features only for women, or for anyone who picks "Periods" themselves. Men never see them. */
 const SEXES=['Woman','Man','Prefer not to say'];
 const isMan=()=>profile.sex==='Man';
@@ -249,6 +249,9 @@ let logDate=today(),logPhoto=null;
 function dayLabel(d){return d===today()?'Today':d===shift(today(),-1)?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}
 function fillLog(){const e=entries[logDate]||{};$('#dLabel').textContent=dayLabel(logDate);$('#dNext').disabled=logDate>=today();
  setScale('acne',e.acne);setScale('back',e.back);setScale('energy',e.energy);setPicked('areas',e.areas);setPicked('hair',e.hair?[e.hair]:[]);setPicked('lips',e.lips?[e.lips]:[]);setPicked('teeth',e.teeth);setPicked('period',e.period?['On my period']:[]);
+ {const po=periodOn();$('#period').hidden=!po;$('#period').previousElementSibling.hidden=!po;
+  const fm=foodMode(),J=['Natto','Miso','Tsukemono','Kimchi'],I=['Curd (dahi)','Buttermilk (chaas)','Idli or dosa'];
+  $$('#ferm .chip').forEach(c=>{c.hidden=(fm==='Indian'&&J.includes(c.dataset.val))||(fm==='Japanese'&&I.includes(c.dataset.val))})}
  setPicked('poop',e.poop?[e.poop]:[]);setPicked('bloat',e.bloat?[e.bloat]:[]);setPicked('ferm',e.ferm);
  $$('.stepper[data-k]').forEach(s=>{const o=s.querySelector('output');o.textContent=e[s.dataset.k]??0});
  ['moist','oil','tmoist','toil'].forEach(k=>$('#'+k).value=e[k]??'');$('#note').value=e.notes||'';
@@ -258,7 +261,7 @@ $('#dNext').addEventListener('click',()=>{if(logDate<today()){logDate=shift(logD
 function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',q))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 $('#phIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{logPhoto=await shrink(f,360,.65);$('#phImg').src=logPhoto;$('#phImg').hidden=false}catch(x){toast('Could not use this photo')}});
 const num=v=>v===''?null:Number(v);
-$('#saveLog').addEventListener('click',async()=>{const p={acne:scaleVal('acne'),back:scaleVal('back'),energy:scaleVal('energy'),areas:picked('areas'),hair:picked('hair')[0]||null,lips:picked('lips')[0]||null,teeth:picked('teeth'),period:picked('period').length>0,
+$('#saveLog').addEventListener('click',async()=>{const p={acne:scaleVal('acne'),back:scaleVal('back'),energy:scaleVal('energy'),areas:picked('areas'),hair:picked('hair')[0]||null,lips:picked('lips')[0]||null,teeth:picked('teeth'),period:periodOn()&&picked('period').length>0,
  poop:picked('poop')[0]||null,bloat:picked('bloat')[0]||null,ferm:picked('ferm'),notes:$('#note').value.trim()};
  $$('.stepper[data-k]').forEach(s=>p[s.dataset.k]=+s.querySelector('output').textContent);['moist','oil','tmoist','toil'].forEach(k=>p[k]=num($('#'+k).value));
  if(logPhoto&&logPhoto!==photos[logDate]){photos[logDate]=logPhoto;put('p-'+logDate,{date:logDate,img:logPhoto})}
@@ -267,8 +270,8 @@ $('#saveLog').addEventListener('click',async()=>{const p={acne:scaleVal('acne'),
 /* ---------- Skin ---------- */
 const VERD=['Better','Same','Worse','Itchy or red'];let prodImg=null;
 function renderSkin(){const ls=lastSkin(),st=skinType(ls);$('#skType').textContent=st?skinName(st[0]):'Not measured yet';
- $('#skTip').textContent=st?st[1]:'Add skin meter numbers in Log to find your skin type.';$('#skFrom').textContent=ls?'Your skin type · from '+dayLabel(ls.date):'Your skin type';
- const ph=Object.keys(photos).sort().reverse();$('#photos').innerHTML=ph.length?ph.map(d=>`<figure><img src="${photos[d]}" alt="Face photo ${d}"><figcaption>${d.slice(5).replace('-','/')}</figcaption></figure>`).join(''):'<p class="sub" style="grid-column:1/-1">Add a face photo in Log to start your diary.</p>';
+ $('#skTip').textContent=st?st[1]:'Add skin meter numbers in Check in to find your skin type.';$('#skFrom').textContent=ls?'Your skin type · from '+dayLabel(ls.date):'Your skin type';
+ const ph=Object.keys(photos).sort().reverse();$('#photos').innerHTML=ph.length?ph.map(d=>`<figure><img src="${photos[d]}" alt="Face photo ${d}"><figcaption>${d.slice(5).replace('-','/')}</figcaption></figure>`).join(''):'<p class="sub" style="grid-column:1/-1">Add a face photo in Check in to start your diary.</p>';
  const l=Object.values(products).sort((a,b)=>a.added<b.added?1:-1);
  $('#prodList').innerHTML=l.map(p=>{const rs=p.reactions||[],td=rs.find(r=>r.date===today()),bad=rs.some(r=>r.r==='Itchy or red')||rs.filter(r=>r.r==='Worse').length>=2,cnt=VERD.map(r=>[r,rs.filter(x=>x.r===r).length]).filter(x=>x[1]);
   return`<div class="prod">${p.img?`<img src="${p.img}" alt="">`:'<span class="ph"></span>'}<div><div class="spread"><b data-notr>${esc(p.name)}</b><button class="link" type="button" data-pd="${p.id}" style="font-size:13px;color:var(--muted)">Remove</button></div>
@@ -285,19 +288,20 @@ $('#prodList').addEventListener('click',async e=>{const b=e.target.closest('butt
  if(!b.dataset.p)return;const p={...products[b.dataset.p]};p.reactions=(p.reactions||[]).filter(r=>r.date!==today());if(b.getAttribute('aria-pressed')!=='true')p.reactions.push({date:today(),r:b.dataset.r});saveProd(p)});
 
 /* ---------- Insights ---------- */
-function renderInsights(){const a=sorted(),out=[];
+function renderInsights(){const a=sorted(),out=[],td=new Date(today()+'T12:00:00'),wk0=dstr(new Date(td-6*864e5)),wk1=dstr(new Date(td-13*864e5));
  if(a.length<3)out.push(['var(--muted)','Log for 3 days and patterns will show here.']);
- else{const r=a.slice(-7),p=a.slice(-14,-7),b1=avg(r,e=>e.back),b0=avg(p,e=>e.back);
+ else{const r=a.filter(e=>e.date>=wk0),p=a.filter(e=>e.date>=wk1&&e.date<wk0),b1=avg(r,e=>e.back),b0=avg(p,e=>e.back);
   if(b1!=null)out.push(['var(--body)',`Back pain this week: <b>${b1.toFixed(1)}/10</b>`+(b0!=null?` (before ${b0.toFixed(1)})`:'')]);
   const on=a.filter(e=>e.period),off=a.filter(e=>!e.period),x=avg(on,e=>e.acne),y=avg(off,e=>e.acne);if(x!=null&&y!=null){out.push(['var(--skin)',`Acne on period days <b>${x.toFixed(1)}</b>, other days <b>${y.toFixed(1)}</b>.`+(x-y>=1?' It may follow your cycle. Tell the dermatologist.':'')])}
   const bad=a.filter(e=>e.poop==='Hard'||e.poop==='None'||e.bloat==='A lot'),good=a.filter(e=>e.poop==='Normal'&&e.bloat!=='A lot'),gx=avg(bad,e=>e.acne),gy=avg(good,e=>e.acne);if(gx!=null&&gy!=null)out.push(['var(--gut)',`Acne on hard gut days <b>${gx.toFixed(1)}</b>, good gut days <b>${gy.toFixed(1)}</b>.`+(gx-gy>=1?' Your skin may react to your gut.':'')]);
   const s1=avg(a.filter(e=>e.sleep!=null&&e.sleep<6),e=>e.back),s2=avg(a.filter(e=>e.sleep>=6),e=>e.back);if(s1!=null&&s2!=null&&s1-s2>=1)out.push(['var(--sleep)',`Back pain is higher after short sleep: <b>${s1.toFixed(1)}</b> vs <b>${s2.toFixed(1)}</b>.`]);
   if(a.filter(e=>e.energy!=null&&e.energy<=2).length>=Math.ceil(a.length/2))out.push(['var(--body)','Low energy on many days. A blood test for iron, B12, vitamin D and thyroid can help.'])}
+ if(!out.length)out.push(['var(--muted)','Nothing new this week yet. Check in on a few days in a row to see patterns.']);
  $('#pats').innerHTML=out.map(([c,t])=>`<div class="pat"><span class="dot" style="background:${c}"></span><p>${t}</p></div>`).join('');
- const w=a.slice(-7),vg=avg(w,e=>e.veg);
- $('#gutTiles').innerHTML=`<div class="tile"><b>${w.filter(e=>e.poop==='Normal').length}/${w.length}</b><span>normal toilet</span></div><div class="tile"><b>${w.filter(e=>(e.ferm||[]).length).length}/${w.length}</b><span>fermented food</span></div><div class="tile"><b>${vg==null?'–':vg.toFixed(1)}</b><span>veg a day</span></div>`;
+ const w=a.filter(e=>e.date>=wk0),vg=avg(w,e=>e.veg),wp=w.filter(e=>e.poop),wf=w.filter(e=>Array.isArray(e.ferm)),fr=(k,n)=>n?`${k}/${n}`:'–';
+ $('#gutTiles').innerHTML=`<div class="tile"><b>${fr(wp.filter(e=>e.poop==='Normal').length,wp.length)}</b><span>normal toilet</span></div><div class="tile"><b>${fr(wf.filter(e=>e.ferm.length).length,wf.length)}</b><span>fermented food</span></div><div class="tile"><b>${vg==null?'–':vg.toFixed(1)}</b><span>veg a day</span></div>`;
  const ja=LANG==='ja',W=ja?{back:'腰痛 ',acne:'ニキビ ',gl:'杯',sl:'時間睡眠',toilet:'お通じ ',lips:'唇 ',sep:'、',none:'記録なし'}:{back:'back ',acne:'acne ',gl:' glasses',sl:'h sleep',toilet:'toilet ',lips:'lips ',sep:', ',none:'water only'};
- $('#hist').innerHTML=a.slice(-14).reverse().map(e=>`<div><b>${dayLabel(e.date)}</b><br><span class="sub" data-notr>${[e.back!=null&&W.back+e.back,e.acne!=null&&W.acne+e.acne,e.water!=null&&e.water+W.gl,e.sleep!=null&&e.sleep+W.sl,e.poop&&W.toilet+(ja?T(e.poop):e.poop.toLowerCase()),e.lips&&e.lips!=='Fine'&&W.lips+(ja?T(e.lips):e.lips.toLowerCase())].filter(Boolean).join(W.sep)||W.none}</span>${e.notes?`<br><span class="sub" data-notr>${esc(e.notes)}</span>`:''}</div>`).join('')||'<p class="sub">No days logged yet.</p>'}
+ $('#hist').innerHTML=a.slice(-14).reverse().map(e=>`<div><b>${dayLabel(e.date)}</b><br><span class="sub" data-notr>${[e.back!=null&&W.back+e.back,e.acne!=null&&W.acne+e.acne,e.water!=null&&e.water+(!ja&&e.water===1?' glass':W.gl),e.sleep!=null&&e.sleep+W.sl,e.poop&&W.toilet+(ja?T(e.poop):e.poop.toLowerCase()),e.lips&&e.lips!=='Fine'&&W.lips+(ja?T(e.lips):e.lips.toLowerCase())].filter(Boolean).join(W.sep)||W.none}</span>${e.notes?`<br><span class="sub" data-notr>${esc(e.notes)}</span>`:''}</div>`).join('')||'<p class="sub">No days logged yet.</p>'}
 $('#copyAll').addEventListener('click',async()=>{const t=sorted().map(e=>`${e.date}: back ${e.back??'-'}/10, acne ${e.acne??'-'}/5 ${(e.areas||[]).join('/')}, water ${e.water??0}, sleep ${e.sleep??'-'}h, toilet ${e.poop||'-'}, bloating ${e.bloat||'-'}, energy ${e.energy??'-'}/5, hair ${e.hair||'-'}, lips ${e.lips||'-'}, teeth ${(e.teeth||[]).join('/')||'-'}${e.period?', period':''}${e.notes?', note: '+e.notes:''}`).join('\n');
  try{await navigator.clipboard.writeText(t||'No data yet');toast('Copied')}catch(x){toast('Copy is not allowed here')}});
 
@@ -311,7 +315,7 @@ function chart(svg,a,series,max,ticks){const W=svg.clientWidth,H=svg.clientHeigh
  pts.forEach(s=>{if(!s.p.length)return;g+=`<polyline fill="none" stroke="${s.c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${s.p.map(([i,v])=>x(i)+','+y(v)).join(' ')}"/>`+s.p.map(([i,v])=>a.length>14&&i<a.length-1?'':`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${s.c}"/>`).join('')});svg.innerHTML=g}
 function drawCharts(){const a=sorted().slice(-30).filter(e=>e.back!=null||e.acne!=null);
  if(view==='insights'){const cc=profile.concerns||[],hb=cc.includes('Back pain')||cc.includes('Body ache'),ha=cc.includes('Acne');
-  $('#mainCard').hidden=!hb&&!ha;$('#keyBack').hidden=!hb;$('#keyAcne').hidden=!ha;$('#mainTitle').textContent=T(hb&&ha?'Back pain and acne':hb?'Back or body pain':'Acne');
+  $('#mainCard').hidden=!hb&&!ha;$('#v-insights').classList.toggle('nochart',!hb&&!ha);$('#keyBack').hidden=!hb;$('#keyAcne').hidden=!ha;$('#mainTitle').textContent=T(hb&&ha?'Back pain and acne':hb?'Back or body pain':'Acne');
   if(hb||ha)chart($('#mainChart'),a,[hb&&{f:e=>e.back,c:'#6E5AB8'},ha&&{f:e=>e.acne==null?null:e.acne*2,c:'#D0668A'}].filter(Boolean),10,[0,5,10])}
  if(view==='skin')chart($('#skChart'),sorted().slice(-30).filter(e=>e.moist!=null||e.oil!=null||e.toil!=null),[{f:e=>e.moist,c:'#2A86AE'},{f:e=>e.oil,c:'#D0668A'},{f:e=>e.toil,c:'#C98A1B'}],80,[0,40,80])}
 const ro=new ResizeObserver(()=>drawCharts());['#mainChart','#skChart'].forEach(s=>ro.observe($(s)));
