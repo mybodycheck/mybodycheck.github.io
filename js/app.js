@@ -307,12 +307,14 @@ function chart(svg,a,series,max,ticks){const W=svg.clientWidth,H=svg.clientHeigh
  [0,a.length-1].forEach(i=>g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i?'end':'start'}" font-size="11" fill="#75626C">${a[i].date.slice(5).replace('-','/')}</text>`);
  pts.forEach(s=>{if(!s.p.length)return;g+=`<polyline fill="none" stroke="${s.c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${s.p.map(([i,v])=>x(i)+','+y(v)).join(' ')}"/>`+s.p.map(([i,v])=>a.length>14&&i<a.length-1?'':`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${s.c}"/>`).join('')});svg.innerHTML=g}
 function drawCharts(){const a=sorted().slice(-30).filter(e=>e.back!=null||e.acne!=null);
- if(view==='insights')chart($('#mainChart'),a,[{f:e=>e.back,c:'#6E5AB8'},{f:e=>e.acne==null?null:e.acne*2,c:'#D0668A'}],10,[0,5,10]);
+ if(view==='insights'){const cc=profile.concerns||[],hb=cc.includes('Back pain')||cc.includes('Body ache'),ha=cc.includes('Acne');
+  $('#mainCard').hidden=!hb&&!ha;$('#keyBack').hidden=!hb;$('#keyAcne').hidden=!ha;$('#mainTitle').textContent=T(hb&&ha?'Back pain and acne':hb?'Back or body pain':'Acne');
+  if(hb||ha)chart($('#mainChart'),a,[hb&&{f:e=>e.back,c:'#6E5AB8'},ha&&{f:e=>e.acne==null?null:e.acne*2,c:'#D0668A'}].filter(Boolean),10,[0,5,10])}
  if(view==='skin')chart($('#skChart'),sorted().slice(-30).filter(e=>e.moist!=null||e.oil!=null||e.toil!=null),[{f:e=>e.moist,c:'#2A86AE'},{f:e=>e.oil,c:'#D0668A'},{f:e=>e.toil,c:'#C98A1B'}],80,[0,40,80])}
 const ro=new ResizeObserver(()=>drawCharts());['#mainChart','#skChart'].forEach(s=>ro.observe($(s)));
 
 /* ---------- Me ---------- */
-const DOC=[['blood','Blood test: vitamin D, calcium, iron (ferritin), B12, thyroid'],['ortho','Back: orthopedic clinic (整形外科) or physiotherapist'],['dr','Ask about the stomach muscle gap after pregnancy (diastasis recti)'],['derm','Skin: dermatologist (皮膚科) for cheek and jaw acne'],['dent','Teeth: dentist (歯科) check-up'],['gutdr','Gut: if toilet problems last weeks, 消化器内科'],['show','Show your history (Insights → Copy) to each doctor']];
+const DOC=[['blood','Blood test: vitamin D, calcium, iron (ferritin), B12, thyroid'],['ortho','Back: orthopedic clinic (整形外科) or physiotherapist'],['dr','Ask about the stomach muscle gap after pregnancy (diastasis recti)'],['derm','Skin: dermatologist (皮膚科) for cheek and jaw acne'],['dent','Teeth: dentist (歯科) check-up'],['gutdr','Gut: if toilet problems last weeks, 消化器内科'],['show','Show your history (Progress → Copy for doctor) to each doctor']];
 let alarmList=[];
 function renderMe(){$('#meName').textContent=(user&&user.displayName)||profile.name||(guest?'Guest':'You');$('#meEmail').textContent=user&&user.email?user.email:guest?'Saved on this phone only':'';
  if(document.activeElement!==$('#pW'))$('#pW').value=profile.weight||'';setPicked('feed',stage());setPicked('sex',profile.sex?[profile.sex]:[]);setPicked('diet',profile.diet?[profile.diet]:[]);setPicked('cuisine',[foodMode()]);setPicked('region',[region()]);$('#cuisineRow').hidden=!showFoodMode();setPicked('concerns',profile.concerns);applySex(false);setWake('wake');
@@ -379,7 +381,7 @@ $('#toPlans').addEventListener('click',()=>{backTo='me';go('plans')});
 $('#copyId').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(uid||'');toast('Copied')}catch(x){toast('Copy is not allowed here')}});
 
 /* ---------- language switch ---------- */
-function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('bc-lang',l)}catch(e){}trAll();renderAll();if(view==='log')fillLog();if(view==='admin')loadAdmin();
+function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('bc-lang',l)}catch(e){}trAll();renderAll();try{showWake('obWake',toMin(wakeVal('obWake')))}catch(e){}if(view==='log')fillLog();if(view==='admin')loadAdmin();
  if(uid&&profile.onboarded){profile={...profile,lang:l};localSave();put('profile',profile)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});
 $('#doc').addEventListener('change',e=>{const k=e.target.dataset.k;checks[k]=e.target.checked;localSave();put('checklist',{...checks})});
@@ -494,8 +496,8 @@ function dishArt(d){const h=hash(d.id),light=/^#(F|E[89A-F])/i.test(d.col),g=['#
   :`<circle cx="50" cy="52" r="36" fill="#fff" stroke="#E7DCD2" stroke-width="1.5"/><circle cx="50" cy="52" r="28" fill="${d.col}" ${light?'stroke="#E2D6C3" stroke-width="1.5"':''}/>`;
  const photo=(DATA.photos||[]).includes(d.id)?`<img src="images/food/${d.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`:'';
  return`<div class="dishart"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#F7EFE6"/><ellipse cx="52" cy="58" rx="40" ry="34" fill="#EADBCB" opacity=".5"/>${food}${dots}<path d="M12 18c6-6 14-4 14 2c-6 2-10 2-14-2z" fill="${g}" opacity=".8"/></svg>${photo}</div>`}
-const dietTag=d=>`<span class="tag ${d.diet}">${({veg:'Veg',egg:'Egg',non:'Non-veg'})[d.diet]}</span>`;
-const goodTags=d=>d.good.map(g=>`<span class="tag">${GOODL[g]}</span>`).join('');
+const dietTag=d=>`<span class="tag ${d.diet}">${T(({veg:'Veg',egg:'Egg',non:'Non-veg'})[d.diet])}</span>`;
+const goodTags=d=>d.good.map(g=>`<span class="tag">${T(GOODL[g])}</span>`).join('');
 
 /* today's plate: a different dish each day, matched to your concerns, diet and cuisines */
 function plateDish(){const want=(profile.concerns||[]).map(c=>C2G[c]).filter(Boolean),A=dishList(),M=A.filter(d=>MEAL.l.includes(d.id)||MEAL.d.includes(d.id)),all=M.length?M:A;if(!all.length)return null;
@@ -736,7 +738,7 @@ const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent),standalone=()=>mat
 function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...profile,welcomed:today()};localSave();put('profile',profile)}
  const nm=(user&&user.displayName||profile.name||'').split(' ')[0],dots=`<div class="wdots" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
  const L=t3Tasks();let h;
- if(step===1)h=`${dots}<div class="wart">🌱</div><h2 id="sheetTitle">${nm?T('Your plan is ready, ')+esc(nm):T('Your plan is ready')}</h2>
+ if(step===1)h=`${dots}<div class="wart">🌱</div><h2 id="sheetTitle">${T('Your plan is ready')}${nm?(LANG==='ja'?'、'+esc(nm)+'さん':', '+esc(nm)):''}</h2>
   <p class="sub">${T('Every day you get 3 small tasks made for you. Finish all 3 to grow your streak.')}</p>
   <ul class="wlist">${L.map(x=>`<li><span>${x.ic}</span>${T(x.t)}</li>`).join('')}</ul>
   <button class="btn" type="button" data-w="2">${T('Next')}</button>`;

@@ -89,7 +89,7 @@ window.BC_JA={
 'Wind down: phone away, night skincare':'リラックスタイム：スマホを置いて夜のスキンケア','Bedtime':'就寝','Doctor list':'受診リスト',
 'Blood test: vitamin D, calcium, iron (ferritin), B12, thyroid':'血液検査：ビタミンD、カルシウム、鉄（フェリチン）、B12、甲状腺','Back: orthopedic clinic (整形外科) or physiotherapist':'腰：整形外科または理学療法士',
 'Ask about the stomach muscle gap after pregnancy (diastasis recti)':'産後の腹直筋離開について相談する','Skin: dermatologist (皮膚科) for cheek and jaw acne':'肌：頬やあごのニキビは皮膚科へ',
-'Teeth: dentist (歯科) check-up':'歯：歯科で検診','Gut: if toilet problems last weeks, 消化器内科':'腸：お通じの不調が数週間続くなら消化器内科へ','Show your history (Insights → Copy) to each doctor':'受診時は履歴（分析 → コピー）を見せましょう',
+'Teeth: dentist (歯科) check-up':'歯：歯科で検診','Gut: if toilet problems last weeks, 消化器内科':'腸：お通じの不調が数週間続くなら消化器内科へ','Show your history (Progress → Copy for doctor) to each doctor':'受診時は履歴（振り返り → 医師用にコピー）を見せましょう',
 'Plans & Premium':'プランとプレミアム','Dashboard':'ダッシュボード','Privacy policy':'プライバシーポリシー','Log out':'ログアウト','You':'あなた','Guest':'ゲスト','Saved on this phone only':'この端末にのみ保存','Saved on this phone':'この端末に保存',
 /* onboarding */
 "Welcome! Let's set up your plan":'ようこそ！あなたのプランを作りましょう','Takes 30 seconds. You can change this later in Me.':'30秒で終わります。あとから「マイページ」で変更できます。',
@@ -187,7 +187,7 @@ Object.assign(window.BC_JA,{
  '5-minute back stretch':'5分間の背中ストレッチ','Gentle moves in Care':'ケアのやさしい動き','One step for your tummy':'お腹のためのケアを1つ','Fermented food, fibre or water':'発酵食品、食物繊維、水分',
  'All done. See you tomorrow!':'全部できました。また明日！',
  'All 3 done today!':'今日の3つ、達成！',
- 'Your plan is ready':'あなたのプランができました','Your plan is ready, ':'プランができました、',
+ 'Your plan is ready':'プランができました','Your plan is ready, ':'プランができました、',
  'Every day you get 3 small tasks made for you. Finish all 3 to grow your streak.':'毎日あなたに合った小さなタスクが3つ届きます。3つ全部できたら連続記録が伸びます。',
  'Next':'次へ','Try your first one':'まずは1つやってみよう','Had a glass of water today? Tap to log it. That is all it takes.':'今日お水を1杯飲みましたか？タップして記録。それだけでOK。',
  '+ 1 glass of water':'+ お水を1杯','✓ Logged. Nice start!':'✓ 記録しました。いいスタート！','Skip for now':'今はスキップ',
