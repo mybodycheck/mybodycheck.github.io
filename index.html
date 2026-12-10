@@ -147,8 +147,7 @@
    <p class="q">Where do you live?</p><div class="chips" id="obRegion" style="--c:var(--gut)"></div>
    <div id="obCuisineRow"><p class="q">Which food do you want to see?</p><div class="chips" id="obCuisine" style="--c:var(--berry)"></div></div>
    <p class="q">What do you want to care for?</p><div class="chips" id="obConcerns"></div>
-   <p class="q">When do you wake up?</p><div class="chips" id="obWake" style="--c:var(--sleep)"></div>
-   <label class="field" id="obWakeOtherRow" hidden>Wake-up time<input type="time" id="obWakeOther" value="15:00"></label>
+   <p class="q">When do you wake up?</p><div class="wakestep" id="obWake" role="group" aria-label="Wake-up time"><button type="button" data-d="-30" aria-label="30 minutes earlier">−</button><output aria-live="polite">6:30</output><button type="button" data-d="30" aria-label="30 minutes later">+</button></div><p class="wakehint" id="obWakeHint"></p>
    <div id="obFeedRow"><p class="q">Breastfeeding now?</p><div class="chips" id="obFeed"></div></div>
    <label class="agree"><input type="checkbox" id="obAgree"><span>I understand this app gives general wellness tips, not medical advice, and I will see a doctor for medical problems.</span></label>
    <p class="err" id="obErr" role="alert"></p>
@@ -253,8 +252,7 @@
     <div id="cuisineRow" class="form"><p class="q" style="margin:4px 0 0">Food to show</p><div class="chips" id="cuisine" style="--c:var(--berry)"></div></div>
     <div id="feedRow" class="form"><p class="q" style="margin:4px 0 0">Breastfeeding now?</p><div class="chips" id="feed"></div></div>
     <p class="q" style="margin:4px 0 0">I want to improve</p><div class="chips" id="concerns"></div>
-    <p class="q" style="margin:4px 0 0">I wake up at</p><div class="chips" id="wake" style="--c:var(--sleep)"></div>
-    <label class="field" id="wakeOtherRow" hidden>Wake-up time<input type="time" id="wakeOther" value="15:00"></label>
+    <p class="q" style="margin:4px 0 0">I wake up at</p><div class="wakestep" id="wake" role="group" aria-label="Wake-up time"><button type="button" data-d="-30" aria-label="30 minutes earlier">−</button><output aria-live="polite">6:30</output><button type="button" data-d="30" aria-label="30 minutes later">+</button></div><p class="wakehint" id="wakeHint"></p>
     <button class="btn" type="button" id="pSave" style="margin-top:6px">Save</button>
    </div>
   </div>
