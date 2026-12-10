@@ -235,3 +235,4 @@ window.BC_JA_PAT.push([/^(₹[\d,]+|¥[\d,]+) a month$/,m=>`月額 ${m[1]}`]);
 window.BC_JA_PAT.push([/^Half your plate vegetables, a quarter protein \((.+)\), a quarter roti or rice\. Early dinner, then a short walk\.$/,m=>`お皿の半分は野菜、4分の1はたんぱく質（${m[1].replace('dal','ダール').replace('paneer','パニール').replace('tofu','豆腐').replace('sprouts','もやし豆').replace('eggs','卵').replace('chicken','鶏肉').replace('fish','魚').replace(/, | or /g,'・')}）、4分の1はロティかご飯。早めの夕食と軽い散歩を。`]);
 Object.assign(window.BC_JA,{'Day time':'日中','Work pattern':'生活パターン'});
 Object.assign(window.BC_JA,{'Snack':'おやつ','Snack, water and a stretch':'おやつ・水分・ストレッチ','How much':'目安の量','Portion':'目安'});
+Object.assign(window.BC_JA,{'Continue without an account':'アカウントなしで続ける'});

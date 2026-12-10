@@ -742,7 +742,7 @@ function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...pro
 $('#tryBtn').addEventListener('click',()=>{guest=true;try{localStorage.setItem('bc-guest','1')}catch(e){}enterApp();if(auth&&!triedAnon){triedAnon=true;auth.signInAnonymously().catch(()=>{})}});
 function renderGuestBar(){const g=guest&&!user,el=$('#guestBar');if(!el)return;el.hidden=!g;
  if(g){const d=Object.keys(entries).length;$('#guestText').textContent=T(d>=2?'Your progress is saved only on this phone. Create a free account to keep it safe.':'You are trying My Body Check. Create a free account any time to keep your progress.')}}
-$('#guestSignup').addEventListener('click',()=>{setMode('signup');screen('auth');window.scrollTo(0,0)});
+$('#guestSignup').addEventListener('click',()=>{setMode('signup');screen('auth');$('#tryBtn').textContent=T('Continue without an account');window.scrollTo(0,0)});
 function renderStreak(){let s=streakDays();
  const w=last7().map(x=>x.e).filter(Boolean),ci=w.filter(e=>e.energy!=null||e.acne!=null||e.back!=null||e.poop).length,wa=avg(w,e=>e.water),ate=w.reduce((n,e)=>n+((e.ate||[]).length),0);
  $('#streak').innerHTML=`<div class="tile"><b>${s}</b><span>day streak</span></div><div class="tile"><b>${ci}/7</b><span>check-ins this week</span></div><div class="tile"><b>${wa==null?'–':wa.toFixed(1)}</b><span>glasses a day</span></div><div class="tile"><b>${ate}</b><span>healthy dishes eaten</span></div>`}
