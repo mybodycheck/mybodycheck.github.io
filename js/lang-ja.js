@@ -42,7 +42,7 @@ window.BC_JA={
 'Lip balm, fragrance-free':'無香料のリップクリーム',
 /* tips */
 'Fermented food':'発酵食品','One today: curd (dahi), natto, miso soup or plain yogurt.':'今日はひとつ：カード（ダヒ）、納豆、みそ汁、無糖ヨーグルト。','Fibre':'食物繊維',
-'Five servings of vegetables and fruit. Dal, seaweed and mushrooms count.':'野菜と果物を5皿分。ダール、海藻、きのこもOK。','Move':'からだを動かす','A 15-minute walk after lunch helps digestion and your back.':'昼食後の15分の散歩は、消化にも腰にもやさしい。',
+'Five servings of vegetables and fruit. Dal, seaweed and mushrooms count.':'野菜と果物を5皿分。ダール、海藻、きのこもOK。','Move':'からだを動かす','A 10-minute walk after lunch helps digestion and your back.':'昼食後の10分の散歩は、消化にも腰にもやさしい。',
 'Back care':'腰のケア','Lift with bent knees and a straight back. A physio can give exercises made for you.':'物を持ち上げるときは膝を曲げ、背筋を伸ばして。理学療法士に自分に合った運動を教えてもらえます。',
 'Toilet':'お通じ','Two extra glasses of water and a kiwi or prunes today.':'今日は水をあと2杯、キウイかプルーンを。','Teeth':'歯',
 'Calcium foods: tofu, small fish, yogurt, komatsuna.':'カルシウムの多い食品：豆腐、小魚、ヨーグルト、小松菜。','Calcium foods: paneer, curd, tofu, sesame, komatsuna.':'カルシウムの多い食品：パニール、カード、豆腐、ごま、小松菜。',
@@ -230,3 +230,8 @@ Object.assign(window.BC_JA,{
 });
 window.BC_JA_PAT.push([/^Dinner by (\d+:\d+), then a 10-minute walk$/,m=>`${m[1]}までに夕食、そのあと10分散歩`]);
 Object.assign(window.BC_JA,{'Night shift':'夜勤','30 minutes earlier':'30分早く','30 minutes later':'30分遅く'});
+Object.assign(window.BC_JA,{'Call your local emergency number.':'お住まいの地域の緊急番号に電話してください。'});
+window.BC_JA_PAT.push([/^(₹[\d,]+|¥[\d,]+) a month$/,m=>`月額 ${m[1]}`]);
+window.BC_JA_PAT.push([/^Half your plate vegetables, a quarter protein \((.+)\), a quarter roti or rice\. Early dinner, then a short walk\.$/,m=>`お皿の半分は野菜、4分の1はたんぱく質（${m[1].replace('dal','ダール').replace('paneer','パニール').replace('tofu','豆腐').replace('sprouts','もやし豆').replace('eggs','卵').replace('chicken','鶏肉').replace('fish','魚').replace(/, | or /g,'・')}）、4分の1はロティかご飯。早めの夕食と軽い散歩を。`]);
+Object.assign(window.BC_JA,{'Day time':'日中','Work pattern':'生活パターン'});
+Object.assign(window.BC_JA,{'Snack':'おやつ','Snack, water and a stretch':'おやつ・水分・ストレッチ','How much':'目安の量','Portion':'目安'});
