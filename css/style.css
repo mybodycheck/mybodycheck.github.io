@@ -547,3 +547,15 @@ details.fold>summary::after{content:none}
 .whabits{margin:14px 0 0;padding:12px 14px 12px 32px;background:#EEF6F0;border-radius:14px;font-size:14px;line-height:1.5}
 .whabits li{margin:2px 0}
 @media(max-width:599px){.meal{grid-template-columns:1fr auto;gap:8px}.mwhen{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}.mdot{display:none}}
+
+/* v9.1: wake-up stepper + tidy reminders */
+.wakestep{display:inline-flex;align-items:center;gap:4px;background:#EEF0FA;border-radius:999px;padding:4px;margin-top:2px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.wakestep button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--sleep);font-size:22px;font-weight:600;line-height:1;cursor:pointer;box-shadow:0 1px 2px rgba(40,50,110,.12)}
+.wakestep button:active{transform:scale(.94)}
+.wakestep button:focus-visible{outline:2px solid var(--sleep);outline-offset:2px}
+.wakestep output{min-width:88px;text-align:center;font-family:"Young Serif",serif;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.wakehint{margin:6px 2px 0;font-size:13px;color:var(--muted)}
+.alarms div{grid-template-columns:96px 1fr;align-items:baseline}
+.alarms b{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.wakestep button:active{transform:none}}
+.wakestep{justify-self:start;align-self:start;width:max-content}
