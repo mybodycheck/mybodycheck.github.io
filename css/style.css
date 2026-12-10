@@ -591,3 +591,7 @@ body[data-view=admin] .fab,body[data-view=plans] .fab,body[data-view=privacy] .f
  .skinhero b{font-size:28px}
  html[lang=ja] .skinhero b{font-size:24px}
 }
+
+/* v10.1: Progress without the chart */
+@media(min-width:900px){#v-insights.nochart #noticeCard,#v-insights.nochart #gutCard{grid-column:span 6}#v-insights.nochart #histCard{grid-column:1/-1}}
+body[data-view=log] .fab{display:none}
