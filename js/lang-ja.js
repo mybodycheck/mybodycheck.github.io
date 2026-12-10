@@ -215,3 +215,17 @@ Object.assign(window.BC_JA,{'Back or body pain':'腰・体の痛み','Back and b
  'Your progress is saved only on this phone. Create a free account to keep it safe.':'記録はこの端末にだけ保存されています。無料アカウントを作って安全に保存しましょう。',
  'You are trying My Body Check. Create a free account any time to keep your progress.':'お試し中です。無料アカウントを作れば記録をずっと残せます。'});
 window.BC_JA_PAT.push([/^Acne this week: (mild|medium|strong) \(([\d.]+)\/5\)$/,m=>`今週のニキビ：${{mild:'軽い',medium:'中くらい',strong:'強い'}[m[1]]}（${m[2]}/5）`]);
+
+/* v9: my day, wake time, meals, weight */
+Object.assign(window.BC_JA,{
+ 'Night shift / other time':'夜勤・その他の時間','Wake-up time':'起床時間','Manage weight':'体重管理','My day':'1日の流れ','Next:':'次：',
+ 'Times follow your wake-up time. Change it in Me.':'時間は起床時間に合わせています。「マイページ」で変更できます。',
+ 'Breakfast':'朝食','Lunch':'昼食','Dinner':'夕食','Lunch, then a 10-minute walk':'昼食、そのあと10分散歩','Light dinner':'軽めの夕食','10-minute walk after dinner':'夕食後に10分散歩',
+ 'Wake up':'起床','Water':'水分','Last water of the day':'今日最後の水分','Wind down':'リラックスタイム','Bedtime':'就寝','Water and a stretch':'水分とストレッチ','Wind down: phone away, night skincare':'リラックス：スマホを置いて夜のスキンケア',
+ "Today's meals":'今日の食事','Another idea':'別の候補','See':'見る','Slow and easy is fine':'ゆっくりで大丈夫','Nice walk!':'散歩おつかれさま！','Weight care':'体重ケア',
+ 'Half your plate vegetables, a quarter protein (dal, paneer, egg or fish), a quarter roti or rice. Early dinner, then a short walk.':'お皿の半分は野菜、4分の1はたんぱく質（ダール・パニール・卵・魚）、4分の1はロティかご飯。早めの夕食と軽い散歩を。',
+ 'Half your plate vegetables, a quarter protein, a quarter roti or rice':'お皿の半分は野菜、4分の1はたんぱく質、4分の1はロティかご飯',
+ 'A glass of water before each meal':'食事の前にコップ1杯の水','Fried snacks and sweets: keep them for special days':'揚げ物やお菓子は特別な日に','Eat slowly and stop when you feel comfortably full':'ゆっくり食べて、心地よい満腹感でストップ',
+ 'For steady, healthy weight. No calorie counting.':'無理なく健康的な体重のために。カロリー計算は不要です。','Healthy ideas for today. Tap ↻ for another idea.':'今日のヘルシーな提案。↻で別の候補に。'
+});
+window.BC_JA_PAT.push([/^Dinner by (\d+:\d+), then a 10-minute walk$/,m=>`${m[1]}までに夕食、そのあと10分散歩`]);
