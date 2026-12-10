@@ -576,3 +576,6 @@ details.fold>summary::after{content:none}
 .tabbar button{white-space:nowrap;min-width:0}
 @media(max-width:360px){.tabbar button{font-size:10.5px;letter-spacing:-.01em}}
 body[data-view=admin] .fab,body[data-view=plans] .fab,body[data-view=privacy] .fab{display:none}
+
+/* v9.6 optional hint */
+.q .opt{display:block;font-weight:400;font-size:.85em;color:var(--muted,#7a6b70);margin-top:2px}
