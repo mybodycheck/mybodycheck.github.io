@@ -559,3 +559,15 @@ details.fold>summary::after{content:none}
 .alarms b{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.wakestep button:active{transform:none}}
 .wakestep{justify-self:start;align-self:start;width:max-content}
+
+/* v9.2: day / night switch + AM/PM times */
+.seg.two.wakemode{grid-template-columns:1fr 1fr;max-width:300px;margin:2px 0 10px}
+.wakestep output{min-width:120px;font-size:22px}
+.dayline li{grid-template-columns:132px 26px 1fr}
+.dayline li b{white-space:nowrap;font-size:13.5px}
+.alarms div{grid-template-columns:132px 1fr}
+.meal{grid-template-columns:132px 14px 1fr auto}
+@media(max-width:599px){.dayline li{grid-template-columns:112px 24px 1fr}.dayline li b{font-size:12.5px}.alarms div{grid-template-columns:112px 1fr}.meal{grid-template-columns:1fr auto}}
+
+/* v9.3: portion line */
+.mpor{display:block;margin-top:4px;font-size:12.5px;color:var(--gut);font-weight:600}
