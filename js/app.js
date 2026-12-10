@@ -108,7 +108,7 @@ const isMan=()=>profile.sex==='Man';
 const periodOn=()=>!isMan()&&(profile.sex==='Woman'||(profile.concerns||[]).includes('Periods'));
 function applySex(pre,user){const sx=picked(pre?'obSex':'sex')[0],man=sx==='Man';
  const pc=$(`#${pre?'obConcerns':'concerns'} .chip[data-val="Periods"]`);if(pc){pc.hidden=man;if(man)pc.setAttribute('aria-pressed','false')}
- const fr=$(pre?'#obFeedRow':'#feedRow');if(fr)fr.hidden=sx!=='Woman';if(fr&&sx!=='Woman')$$(`#${pre?'obFeed':'feed'} .chip`).forEach(c=>c.setAttribute('aria-pressed','false'));
+ const fr=$(pre?'#obFeedRow':'#feedRow');if(fr)fr.hidden=sx!=='Woman';if(fr&&sx!=='Woman'){$$(`#${pre?'obFeed':'feed'} .chip`).forEach(c=>c.setAttribute('aria-pressed','false'));fixNone(pre?'obFeed':'feed')}
  if(user&&pre&&sx==='Woman'&&pc&&!pc.dataset.auto){pc.dataset.auto='1';pc.setAttribute('aria-pressed','true')}}
 /* old "Body ache" choice is now part of "Back or body pain" */
 /* wake-up stepper: [-] 8:00 [+], 30-minute steps, hold to go faster */
@@ -131,11 +131,14 @@ function wakeVal(id){return $('#'+id).dataset.v||profile.wake||'6:30'}
 function fixConcerns(){const c=profile.concerns;if(c&&c.includes('Body ache'))profile.concerns=[...new Set(c.map(x=>x==='Body ache'?'Back pain':x))]}
 const REGIONS=[['japan','Japan'],['india','India'],['other','Other country']];
 const DIETS=['Vegetarian','Eggetarian','Non-veg','Jain'],CONCERNS=['Acne','Dry skin','Hair fall','Chapped lips',['Back pain','Back or body pain'],'Teeth','Tummy','Tiredness','Manage weight','Periods'],WAKES=['5:30','6:00','6:30','7:00','7:30','8:00','9:00','10:00','11:00','12:00',['other','Night shift / other time']];
-chips('feed',STAGES);chips('sex',SEXES,2);chips('diet',DIETS,2);chips('cuisine',['Indian','Japanese','Both'],2);chips('region',REGIONS,2);chips('concerns',CONCERNS);chips('slept',['Under 5h','5–6h','6–7h','7–8h','8h+'],1);
-chips('obDiet',DIETS,2);chips('obSex',SEXES,2);chips('obCuisine',['Indian','Japanese','Both'],2);chips('obRegion',REGIONS,2);chips('obConcerns',CONCERNS);chips('obFeed',STAGES);
+chips('feed',['None of these',...STAGES]);chips('sex',SEXES,2);chips('diet',DIETS,2);chips('cuisine',['Indian','Japanese','Both'],2);chips('region',REGIONS,2);chips('concerns',CONCERNS);chips('slept',['Under 5h','5–6h','6–7h','7–8h','8h+'],1);
+chips('obDiet',DIETS,2);chips('obSex',SEXES,2);chips('obCuisine',['Indian','Japanese','Both'],2);chips('obRegion',REGIONS,2);chips('obConcerns',CONCERNS);chips('obFeed',['None of these',...STAGES]);
 /* v9.7: Pregnant can't be ticked together with New mother / Breastfeeding */
-['feed','obFeed'].forEach(id=>$('#'+id).addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;setTimeout(()=>{if(c.getAttribute('aria-pressed')!=='true')return;
- $$(`#${id} .chip`).forEach(o=>{if(o!==c&&((c.dataset.val==='Pregnant')!==(o.dataset.val==='Pregnant')))o.setAttribute('aria-pressed','false')})},0)}));chips('gpPlan',['Free','Gold','Platinum','Diamond'],1);setPicked('gpPlan',['Gold']);
+const fixNone=id=>{const any=$$(`#${id} .chip`).some(o=>o.dataset.val!=='None of these'&&o.getAttribute('aria-pressed')==='true');$(`#${id} .chip[data-val="None of these"]`).setAttribute('aria-pressed',String(!any))};
+['feed','obFeed'].forEach(id=>$('#'+id).addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;setTimeout(()=>{const v=c.dataset.val;
+ if(v==='None of these'){$$(`#${id} .chip`).forEach(o=>o.setAttribute('aria-pressed',String(o===c)));return}
+ if(c.getAttribute('aria-pressed')==='true')$$(`#${id} .chip`).forEach(o=>{if(o!==c&&o.dataset.val!=='None of these'&&((v==='Pregnant')!==(o.dataset.val==='Pregnant')))o.setAttribute('aria-pressed','false')});
+ fixNone(id)},0)}));chips('gpPlan',['Free','Gold','Platinum','Diamond'],1);setPicked('gpPlan',['Gold']);
 $$('.stepper[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=s.querySelector('output');o.value=o.textContent=Math.max(0,Math.min(15,(+o.textContent||0)+ +b.dataset.d))}));
 
 /* ---------- plan logic ---------- */
@@ -317,14 +320,14 @@ const ro=new ResizeObserver(()=>drawCharts());['#mainChart','#skChart'].forEach(
 const DOC=[['blood','Blood test: vitamin D, calcium, iron (ferritin), B12, thyroid'],['ortho','Back: orthopedic clinic (整形外科) or physiotherapist'],['dr','Ask about the stomach muscle gap after pregnancy (diastasis recti)'],['derm','Skin: dermatologist (皮膚科) for cheek and jaw acne'],['dent','Teeth: dentist (歯科) check-up'],['gutdr','Gut: if toilet problems last weeks, 消化器内科'],['show','Show your history (Progress → Copy for doctor) to each doctor']];
 let alarmList=[];
 function renderMe(){$('#meName').textContent=(user&&user.displayName)||profile.name||(guest?'Guest':'You');$('#meEmail').textContent=user&&user.email?user.email:guest?'Saved on this phone only':'';
- if(document.activeElement!==$('#pW'))$('#pW').value=profile.weight||'';setPicked('feed',stage());setPicked('sex',profile.sex?[profile.sex]:[]);setPicked('diet',profile.diet?[profile.diet]:[]);setPicked('cuisine',[foodMode()]);setPicked('region',[region()]);$('#cuisineRow').hidden=!showFoodMode();setPicked('concerns',profile.concerns);applySex(false);setWake('wake');
+ if(document.activeElement!==$('#pW'))$('#pW').value=profile.weight||'';setPicked('feed',stage());fixNone('feed');setPicked('sex',profile.sex?[profile.sex]:[]);setPicked('diet',profile.diet?[profile.diet]:[]);setPicked('cuisine',[foodMode()]);setPicked('region',[region()]);$('#cuisineRow').hidden=!showFoodMode();setPicked('concerns',profile.concerns);applySex(false);setWake('wake');
  const pl=curPlan();$('#meBadge').hidden=pl==='Free';if(pl!=='Free'){$('#meBadge').textContent=pl;$('#meBadge').style.setProperty('--pc',PLAN_C[pl])}
  const wk=(profile.wake||'6:30').split(':').map(Number),wm=wk[0]*60+wk[1];
  alarmList=dayPlan().map(x=>[hmr(x.m,x.e),x.t]);
  $('#alarms').innerHTML=alarmList.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
  $('#doc').innerHTML=DOC.filter(([k])=>k!=='dr'||newMom()).map(([k,t])=>`<label><input type="checkbox" data-k="${k}" ${checks[k]?'checked':''}><span>${esc(loc(t))}</span></label>`).join('');
  $('#toAdmin').hidden=!isAdmin();$('#logout').textContent=guest&&!user?'Log in or sign up':'Log out'}
-$('#pSave').addEventListener('click',async()=>{const w=num($('#pW').value);const sx=picked('sex')[0]||profile.sex||null;profile={...profile,sex:sx,weight:w||null,stage:(sx==='Man'||sx==='Prefer not to say')?[]:picked('feed'),feed:sx==='Woman'&&picked('feed').includes('Breastfeeding'),diet:picked('diet')[0]||profile.diet||null,food:picked('cuisine')[0]||foodMode(),region:picked('region')[0]||region(),concerns:picked('concerns').filter(c=>sx!=='Man'||c!=='Periods'),wake:wakeVal('wake'),lang:LANG};localSave();renderAll();toast('Saved');await put('profile',profile)});
+$('#pSave').addEventListener('click',async()=>{const w=num($('#pW').value);const sx=picked('sex')[0]||profile.sex||null;profile={...profile,sex:sx,weight:w||null,stage:(sx==='Man'||sx==='Prefer not to say')?[]:picked('feed').filter(x=>x!=='None of these'),feed:sx==='Woman'&&picked('feed').includes('Breastfeeding'),diet:picked('diet')[0]||profile.diet||null,food:picked('cuisine')[0]||foodMode(),region:picked('region')[0]||region(),concerns:picked('concerns').filter(c=>sx!=='Man'||c!=='Periods'),wake:wakeVal('wake'),lang:LANG};localSave();renderAll();toast('Saved');await put('profile',profile)});
 
 $('#sex').addEventListener('change',()=>applySex(false));$('#obSex').addEventListener('change',()=>applySex(true,true));
 $('#region').addEventListener('change',()=>{const r=picked('region')[0];$('#cuisineRow').hidden=!(r==='japan'||LANG==='ja')});
@@ -332,12 +335,12 @@ $('#obRegion').addEventListener('change',()=>{const r=picked('obRegion')[0];$('#
 /* ---------- onboarding (first time only) ---------- */
 let obShown=false;
 function maybeOnboard(){maybeWelcome();if(obShown||profile.onboarded||$('#app').hidden||view==='privacy')return;obShown=true;
- setPicked('obDiet',profile.diet?[profile.diet]:[]);setPicked('obSex',profile.sex?[profile.sex]:[]);setPicked('obCuisine',[foodMode()]);setPicked('obRegion',[region()]);$('#obCuisineRow').hidden=!showFoodMode();setPicked('obConcerns',profile.concerns||[]);applySex(true);setWake('obWake');setPicked('obFeed',stage());
+ setPicked('obDiet',profile.diet?[profile.diet]:[]);setPicked('obSex',profile.sex?[profile.sex]:[]);setPicked('obCuisine',[foodMode()]);setPicked('obRegion',[region()]);$('#obCuisineRow').hidden=!showFoodMode();setPicked('obConcerns',profile.concerns||[]);applySex(true);setWake('obWake');setPicked('obFeed',stage());fixNone('obFeed');
  chrome(false);go('onboard')}
 $('#obStart').addEventListener('click',async()=>{const er=$('#obErr');er.textContent='';
  if(!picked('obDiet')[0]){er.textContent='Please choose what you eat.';return}
  if(!$('#obAgree').checked){er.textContent='Please tick the box to continue.';return}
- const osx=picked('obSex')[0]||null;profile={...profile,sex:osx,diet:picked('obDiet')[0],region:picked('obRegion')[0]||region(),food:picked('obCuisine')[0]||foodMode(),concerns:picked('obConcerns'),wake:wakeVal('obWake'),stage:picked('obFeed'),feed:picked('obFeed').includes('Breastfeeding'),lang:LANG,onboarded:true,agreed:today()};
+ const osx=picked('obSex')[0]||null;profile={...profile,sex:osx,diet:picked('obDiet')[0],region:picked('obRegion')[0]||region(),food:picked('obCuisine')[0]||foodMode(),concerns:picked('obConcerns'),wake:wakeVal('obWake'),stage:picked('obFeed').filter(x=>x!=='None of these'),feed:picked('obFeed').includes('Breastfeeding'),lang:LANG,onboarded:true,agreed:today()};
  if(osx==='Man'){profile.concerns=profile.concerns.filter(c=>c!=='Periods');profile.feed=null;profile.stage=[]}if(osx==='Prefer not to say'){profile.feed=null;profile.stage=[]}
  localSave();chrome(true);renderAll();go('today');setTimeout(openWelcome,450);await put('profile',profile)});
 

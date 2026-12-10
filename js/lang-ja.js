@@ -63,7 +63,7 @@ window.BC_JA={
 'Vegetables and fruit':'野菜と果物','Sweets and sugary drinks':'お菓子・甘い飲み物','Less':'減らす','More':'増やす','Note':'メモ','New cream, stress, food you noticed…':'新しいクリーム、ストレス、気になった食べ物など…',
 'Save log':'記録を保存','Log saved':'記録を保存しました','Could not use this photo':'この写真は使えません',
 /* skin */
-'Your skin type':'あなたの肌タイプ','Not measured yet':'まだ測定していません','Add skin meter numbers in Log to find your skin type.':'「記録」で肌測定器の数値を入れると、肌タイプがわかります。',
+'Your skin type':'あなたの肌タイプ','Not measured yet':'まだ測定なし','Add skin meter numbers in Log to find your skin type.':'「記録」で肌測定器の数値を入れると、肌タイプがわかります。',
 'Moisture and oil':'水分と油分','Skin moisture and oil over time':'肌の水分と油分の推移','Cheek moisture':'頬の水分','Cheek oil':'頬の油分','T-zone oil':'Tゾーンの油分',
 'Photo diary':'写真日記','compare week by week':'週ごとに比べる','Add a face photo in Log to start your diary.':'「記録」で顔写真を追加すると日記が始まります。','My products':'使っているアイテム',
 'Product name, e.g. Hada Labo lotion':'商品名（例：肌ラボ 化粧水）','Product name':'商品名','Add product photo':'商品写真を追加','Photo':'写真','Add product':'アイテムを追加',
@@ -79,7 +79,7 @@ window.BC_JA={
 'normal toilet':'お通じ普通','fermented food':'発酵食品','veg a day':'野菜/日','No days logged yet.':'まだ記録がありません。','Copied':'コピーしました','Copy is not allowed here':'ここではコピーできません','No data yet':'まだデータがありません',
 'Your chart appears after 2 days':'2日分記録するとグラフが表示されます',
 /* me */
-'About me':'わたしについて','Body weight (kg)':'体重（kg）','Diet':'食事','Breastfeeding now?':'現在授乳中ですか？','Pregnant or a new mother?':'妊娠中・産後ですか？','Optional. Tick only if it applies.':'任意。当てはまる場合だけ選んでください。','Pregnant':'妊娠中','New mother (baby under 1)':'産後（赤ちゃんが1歳未満）','Breastfeeding':'授乳中','Yes':'はい','No':'いいえ','I want to improve':'改善したいこと',
+'About me':'わたしについて','Body weight (kg)':'体重（kg）','Diet':'食事','Breastfeeding now?':'現在授乳中ですか？','None of these':'当てはまらない','Pregnant or a new mother?':'妊娠中・産後ですか？','Optional. Leave “None of these” if it doesn’t apply.':'当てはまらない場合はそのままでOKです。','Pregnant':'妊娠中','New mother (baby under 1)':'産後（赤ちゃんが1歳未満）','Breastfeeding':'授乳中','Yes':'はい','No':'いいえ','I want to improve':'改善したいこと',
 'Acne':'ニキビ','Chapped lips':'唇の荒れ','Tummy':'お腹','Tiredness':'疲れ','I wake up at':'起床時間','Save':'保存','Saved':'保存しました',
 'Vegetarian':'ベジタリアン','Eggetarian':'ベジタリアン（卵OK）','Non-veg':'ノンベジ（肉・魚OK）','Jain':'ジャイナ（根菜なし）',
 'Phone reminders':'スマホのリマインダー','Copy':'コピー','How to set them':'設定方法',
