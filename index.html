@@ -6,7 +6,16 @@
 <meta name="theme-color" content="#FBF1F4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Body Check">
-<title>My Body Check</title>
+<title>My Body Check: daily care for skin, hair, periods and food</title>
+<meta name="description" content="Free daily check for women and men: 3 small tasks a day, period calendar, skin and hair care, and healthy Indian and Japanese home food. English and 日本語.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mybodycheck.github.io/">
+<meta property="og:title" content="My Body Check: one gentle check a day">
+<meta property="og:description" content="3 small tasks a day for skin, hair, periods, water and sleep, plus healthy Indian and Japanese home food. Free.">
+<meta property="og:image" content="https://mybodycheck.github.io/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -54,6 +63,7 @@
    <button class="btn" type="submit" id="aSubmit">Log in</button>
   </form>
   <div class="center" id="resetRow"><button class="link" type="button" id="aReset">Forgot password?</button></div>
+  <div class="trywrap"><button class="trybtn" type="button" id="tryBtn">Try it first, no account needed</button><p class="note center">Your data stays on this phone. You can create an account later and keep it.</p></div>
   <p class="note center">By continuing you agree to the <button class="link" type="button" data-go="privacy" style="font-size:12.5px;min-height:0;padding:0">privacy policy</button>. General wellness tips, not medical advice.</p>
  </div>
 </section>
@@ -73,6 +83,7 @@
  <main>
  <!-- TODAY -->
  <section class="view" id="v-today" data-view="today">
+  <div class="guestbar w12" id="guestBar" hidden><p id="guestText"></p><button type="button" id="guestSignup">Create free account</button></div>
   <div class="hero w7">
    <div class="ring"><svg id="ring" viewBox="0 0 150 150" aria-hidden="true"></svg><div class="score"><b id="score">0</b><span>today's care</span></div></div>
    <div class="legend" id="legend"></div>
