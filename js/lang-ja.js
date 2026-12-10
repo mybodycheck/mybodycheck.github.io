@@ -38,7 +38,7 @@ window.BC_JA={
 'Gentle low-foam cleanser':'泡立ちの少ないやさしい洗顔料','Gentle cleanser':'やさしい洗顔料','Rich cream with ceramides':'セラミド配合のしっかりクリーム','Light oil-free gel moisturiser':'オイルフリーの軽いジェル保湿剤',
 'Gel on T-zone, cream on cheeks':'Tゾーンはジェル、頬はクリーム','Hydrating gel with hyaluronic acid':'ヒアルロン酸配合の保湿ジェル','Light moisturiser':'軽い保湿剤','Sunscreen SPF 30+, even when cloudy':'日焼け止めSPF30以上（くもりの日も）',
 'Wash off sunscreen and makeup':'日焼け止めとメイクを落とす','Acne care: salicylic or azelaic acid, 2–3 nights a week':'ニキビケア：サリチル酸またはアゼライン酸を週2〜3回の夜に',
-'Acne care: salicylic or azelaic acid, 2–3 nights a week (ask your doctor first while breastfeeding)':'ニキビケア：サリチル酸またはアゼライン酸を週2〜3回の夜に（授乳中は先に医師に相談）','Clean pillowcase twice a week':'枕カバーは週2回取り替える',
+'Acne care: salicylic or azelaic acid, 2–3 nights a week (ask your doctor first while pregnant or breastfeeding)':'ニキビケア：サリチル酸またはアゼライン酸を週2〜3回の夜に（妊娠中・授乳中は先に医師に相談）','Clean pillowcase twice a week':'枕カバーは週2回取り替える',
 'Lip balm, fragrance-free':'無香料のリップクリーム',
 /* tips */
 'Fermented food':'発酵食品','One today: curd (dahi), natto, miso soup or plain yogurt.':'今日はひとつ：カード（ダヒ）、納豆、みそ汁、無糖ヨーグルト。','Fibre':'食物繊維',
@@ -79,7 +79,7 @@ window.BC_JA={
 'normal toilet':'お通じ普通','fermented food':'発酵食品','veg a day':'野菜/日','No days logged yet.':'まだ記録がありません。','Copied':'コピーしました','Copy is not allowed here':'ここではコピーできません','No data yet':'まだデータがありません',
 'Your chart appears after 2 days':'2日分記録するとグラフが表示されます',
 /* me */
-'About me':'わたしについて','Body weight (kg)':'体重（kg）','Diet':'食事','Breastfeeding now?':'現在授乳中ですか？','Yes':'はい','No':'いいえ','I want to improve':'改善したいこと',
+'About me':'わたしについて','Body weight (kg)':'体重（kg）','Diet':'食事','Breastfeeding now?':'現在授乳中ですか？','Pregnant or a new mother?':'妊娠中・産後ですか？','Optional. Tick only if it applies.':'任意。当てはまる場合だけ選んでください。','Pregnant':'妊娠中','New mother (baby under 1)':'産後（赤ちゃんが1歳未満）','Breastfeeding':'授乳中','Yes':'はい','No':'いいえ','I want to improve':'改善したいこと',
 'Acne':'ニキビ','Chapped lips':'唇の荒れ','Tummy':'お腹','Tiredness':'疲れ','I wake up at':'起床時間','Save':'保存','Saved':'保存しました',
 'Vegetarian':'ベジタリアン','Eggetarian':'ベジタリアン（卵OK）','Non-veg':'ノンベジ（肉・魚OK）','Jain':'ジャイナ（根菜なし）',
 'Phone reminders':'スマホのリマインダー','Copy':'コピー','How to set them':'設定方法',
