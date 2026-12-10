@@ -512,3 +512,14 @@ details.fold>summary::after{content:none}
 .howto p{margin:0 0 4px}
 .welcome .btn{max-width:320px;margin:0 auto 8px;display:block;width:100%}
 @media(max-width:899px){#v-today .next.t3{order:-1}}
+
+/* v8.1: try first + guest bar */
+.trywrap{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);text-align:center}
+.trybtn{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--berry);background:#fff;color:var(--berry);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.trybtn:hover{background:#FBF0F4}
+.trywrap .note{margin-top:8px}
+.guestbar{display:flex;align-items:center;gap:12px;background:#FFF6E5;border:1px solid #F1D9A6;border-radius:16px;padding:12px 14px}
+.guestbar[hidden]{display:none}
+.guestbar p{flex:1;margin:0;font-size:14px}
+.guestbar button{border:0;background:var(--berry);color:#fff;font:inherit;font-weight:700;border-radius:12px;min-height:40px;padding:0 14px;white-space:nowrap;cursor:pointer}
+@media(max-width:899px){#v-today .guestbar{order:-2}}
