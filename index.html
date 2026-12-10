@@ -21,7 +21,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=10.2">
 </head>
 <body>
 <div class="shell">
@@ -233,9 +233,9 @@
   <div class="card w12"><div class="tiles four" id="streak"></div></div>
   <div class="card w8" id="mainCard"><div class="head"><h3 id="mainTitle">Back pain and acne</h3><span class="sub">last 30 days</span></div><div class="fig"><svg id="mainChart" role="img" aria-label="Back pain and acne over time"></svg></div>
    <div class="key"><span id="keyBack"><i style="background:var(--body)"></i>Back pain (0–10)</span><span id="keyAcne"><i style="background:var(--skin)"></i>Acne (×2)</span></div></div>
-  <div class="card w4"><div class="head"><h3>What we notice</h3></div><div id="pats"></div></div>
-  <div class="card w4"><div class="head"><span class="dot" style="background:var(--gut)"></span><h3>Gut this week</h3></div><div class="tiles" id="gutTiles"></div></div>
-  <div class="card w8"><div class="head"><h3>History</h3><button class="link" type="button" id="copyAll">Copy for doctor</button></div><div class="hist" id="hist"></div></div>
+  <div class="card w4" id="noticeCard"><div class="head"><h3>What we notice</h3></div><div id="pats"></div></div>
+  <div class="card w4" id="gutCard"><div class="head"><span class="dot" style="background:var(--gut)"></span><h3>Gut this week</h3></div><div class="tiles" id="gutTiles"></div></div>
+  <div class="card w8" id="histCard"><div class="head"><h3>History</h3><button class="link" type="button" id="copyAll">Copy for doctor</button></div><div class="hist" id="hist"></div></div>
  </section>
 
  <!-- ME -->
@@ -370,9 +370,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 
-<script src="js/config.js?v=10"></script>
-<script src="js/lang-ja.js?v=10"></script>
-<script src="js/data.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/config.js?v=10.2"></script>
+<script src="js/lang-ja.js?v=10.2"></script>
+<script src="js/data.js?v=10.2"></script>
+<script src="js/app.js?v=10.2"></script>
 </body>
 </html>
