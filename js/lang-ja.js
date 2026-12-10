@@ -229,3 +229,4 @@ Object.assign(window.BC_JA,{
  'For steady, healthy weight. No calorie counting.':'無理なく健康的な体重のために。カロリー計算は不要です。','Healthy ideas for today. Tap ↻ for another idea.':'今日のヘルシーな提案。↻で別の候補に。'
 });
 window.BC_JA_PAT.push([/^Dinner by (\d+:\d+), then a 10-minute walk$/,m=>`${m[1]}までに夕食、そのあと10分散歩`]);
+Object.assign(window.BC_JA,{'Night shift':'夜勤','30 minutes earlier':'30分早く','30 minutes later':'30分遅く'});

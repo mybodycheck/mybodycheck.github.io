@@ -106,13 +106,25 @@ function applySex(pre,user){const sx=picked(pre?'obSex':'sex')[0],man=sx==='Man'
  const fr=$(pre?'#obFeedRow':'#feedRow');if(fr)fr.hidden=man;
  if(user&&pre&&sx==='Woman'&&pc&&!pc.dataset.auto){pc.dataset.auto='1';pc.setAttribute('aria-pressed','true')}}
 /* old "Body ache" choice is now part of "Back or body pain" */
-function setWake(id){const w=profile.wake||'6:30',inList=WAKES.some(x=>x===w);setPicked(id,[inList?w:'other']);const row=$('#'+id+'OtherRow');row.hidden=inList;if(!inList){const [a,b]=w.split(':');$('#'+id+'Other').value=String(a).padStart(2,'0')+':'+(b||'00')}}
-function wakeVal(id){const v=picked(id)[0];if(v==='other'){const t=$('#'+id+'Other').value;if(!t)return profile.wake||'6:30';const [a,b]=t.split(':');return Number(a)+':'+b}return v||profile.wake||'6:30'}
+/* wake-up stepper: [-] 8:00 [+], 30-minute steps, hold to go faster */
+const toMin=w=>{const [a,b]=String(w||'6:30').split(':').map(Number);return(((a||0)*60+(b||0))%1440+1440)%1440};
+const toWake=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+function showWake(id,m){const el=$('#'+id);el.dataset.v=toWake(m);$('#'+id+' output').textContent=toWake(m);
+ const late=m>=13*60||m<4*60;$('#'+id+'Hint').textContent=T('Bedtime')+' '+hm(m-480)+(late?' · '+T('Night shift'):'')}
+function setWake(id){showWake(id,toMin(profile.wake||'6:30'))}
+function wakeVal(id){return $('#'+id).dataset.v||profile.wake||'6:30'}
+['wake','obWake'].forEach(id=>{const el=$('#'+id);let tm=null,n=0;
+ const step=d=>showWake(id,toMin(el.dataset.v||profile.wake)+d);
+ const stop=()=>{clearTimeout(tm);tm=null};
+ el.querySelectorAll('button').forEach(b=>{const d=+b.dataset.d;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();n=0;step(d);const rep=()=>{n++;step(d);tm=setTimeout(rep,n>6?70:140)};tm=setTimeout(rep,420)});
+  ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,stop));
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();step(d)}})})});
 function fixConcerns(){const c=profile.concerns;if(c&&c.includes('Body ache'))profile.concerns=[...new Set(c.map(x=>x==='Body ache'?'Back pain':x))]}
 const REGIONS=[['japan','Japan'],['india','India'],['other','Other country']];
 const DIETS=['Vegetarian','Eggetarian','Non-veg','Jain'],CONCERNS=['Acne','Dry skin','Hair fall','Chapped lips',['Back pain','Back or body pain'],'Teeth','Tummy','Tiredness','Manage weight','Periods'],WAKES=['5:30','6:00','6:30','7:00','7:30','8:00','9:00','10:00','11:00','12:00',['other','Night shift / other time']];
-chips('feed',['Yes','No'],1);chips('sex',SEXES,1);chips('diet',DIETS,1);chips('cuisine',['Indian','Japanese','Both'],1);chips('region',REGIONS,1);chips('concerns',CONCERNS);chips('wake',WAKES,1);chips('slept',['Under 5h','5–6h','6–7h','7–8h','8h+'],1);
-chips('obDiet',DIETS,1);chips('obSex',SEXES,1);chips('obCuisine',['Indian','Japanese','Both'],1);chips('obRegion',REGIONS,1);chips('obConcerns',CONCERNS);chips('obWake',WAKES,1);chips('obFeed',['Yes','No'],1);chips('gpPlan',['Free','Gold','Platinum','Diamond'],1);setPicked('gpPlan',['Gold']);
+chips('feed',['Yes','No'],1);chips('sex',SEXES,1);chips('diet',DIETS,1);chips('cuisine',['Indian','Japanese','Both'],1);chips('region',REGIONS,1);chips('concerns',CONCERNS);chips('slept',['Under 5h','5–6h','6–7h','7–8h','8h+'],1);
+chips('obDiet',DIETS,1);chips('obSex',SEXES,1);chips('obCuisine',['Indian','Japanese','Both'],1);chips('obRegion',REGIONS,1);chips('obConcerns',CONCERNS);chips('obFeed',['Yes','No'],1);chips('gpPlan',['Free','Gold','Platinum','Diamond'],1);setPicked('gpPlan',['Gold']);
 $$('.stepper[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=s.querySelector('output');o.value=o.textContent=Math.max(0,Math.min(15,(+o.textContent||0)+ +b.dataset.d))}));
 
 /* ---------- plan logic ---------- */
@@ -294,7 +306,7 @@ function renderMe(){$('#meName').textContent=(user&&user.displayName)||profile.n
  $('#toAdmin').hidden=!isAdmin();$('#logout').textContent=guest&&!user?'Log in or sign up':'Log out'}
 $('#pSave').addEventListener('click',async()=>{const w=num($('#pW').value);const sx=picked('sex')[0]||profile.sex||null;profile={...profile,sex:sx,weight:w||null,feed:sx==='Man'?null:picked('feed')[0]?picked('feed')[0]==='Yes':null,diet:picked('diet')[0]||profile.diet||null,food:picked('cuisine')[0]||foodMode(),region:picked('region')[0]||region(),concerns:picked('concerns').filter(c=>sx!=='Man'||c!=='Periods'),wake:wakeVal('wake'),lang:LANG};localSave();renderAll();toast('Saved');await put('profile',profile)});
 
-$('#sex').addEventListener('change',()=>applySex(false));['wake','obWake'].forEach(id=>$('#'+id).addEventListener('change',()=>{const o=picked(id)[0]==='other';$('#'+id+'OtherRow').hidden=!o;if(o)$('#'+id+'Other').focus()}));$('#obSex').addEventListener('change',()=>applySex(true,true));
+$('#sex').addEventListener('change',()=>applySex(false));$('#obSex').addEventListener('change',()=>applySex(true,true));
 $('#region').addEventListener('change',()=>{const r=picked('region')[0];$('#cuisineRow').hidden=!(r==='japan'||LANG==='ja')});
 $('#obRegion').addEventListener('change',()=>{const r=picked('obRegion')[0];$('#obCuisineRow').hidden=!(r==='japan'||LANG==='ja')});
 /* ---------- onboarding (first time only) ---------- */
