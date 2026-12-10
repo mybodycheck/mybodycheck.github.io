@@ -175,3 +175,34 @@ Object.assign(window.BC_JA,{'Opening Google…':'Googleを開いています…'
  'Copy link':'リンクをコピー','Link copied. Paste it in Safari or Chrome.':'リンクをコピーしました。Safari か Chrome に貼り付けてください。',
  'Google login was closed before it finished. Tap the button again and choose your account.':'Googleログインが途中で閉じられました。もう一度ボタンを押してアカウントを選んでください。'});
 Object.assign(window.BC_JA,{'You are':'性別','Woman':'女性','Man':'男性','Prefer not to say':'回答しない'});
+Object.assign(window.BC_JA,{'Healthy Japanese home food. Tap “Both” to add Indian dishes.':'ヘルシーな和食。「両方」でインド料理も表示。','Healthy Indian home food. Tap “Both” to add Japanese dishes.':'ヘルシーなインド家庭料理。「両方」で和食も表示。'});
+
+/* v8: Today's 3, streak, welcome */
+Object.assign(window.BC_JA,{
+ "Today's 3":'今日の3つ','Days in a row':'連続日数','Start a streak':'連続記録をはじめよう','1 day':'1日',
+ 'Check in':'チェックイン','How do you feel? 30 seconds':'今日の調子は？30秒で完了','Start':'はじめる','+ Glass':'+ 1杯','Open':'開く','See':'見る','Done':'完了',
+ 'Morning skincare':'朝のスキンケア','Night skincare':'夜のスキンケア','Log your period today':'今日の生理を記録','Flow and cramps, or “No period”':'量と痛み、または「生理なし」',
+ 'Eat one healthy dish':'ヘルシーな料理を1品','Pick from today\'s plate':'今日のおすすめから選ぶ','Log last night’s sleep':'昨夜の睡眠を記録','Two taps':'2タップで完了',
+ 'One hair-care step':'髪のケアを1つ','From your hair routine':'髪のルーティンから','One lip-care step':'唇のケアを1つ','Balm, water or a gentle scrub':'リップクリーム、水分、やさしいスクラブ',
+ '5-minute back stretch':'5分間の背中ストレッチ','Gentle moves in Care':'ケアのやさしい動き','One step for your tummy':'お腹のためのケアを1つ','Fermented food, fibre or water':'発酵食品、食物繊維、水分',
+ 'All done. See you tomorrow!':'全部できました。また明日！',
+ 'All 3 done today!':'今日の3つ、達成！',
+ 'Your plan is ready':'あなたのプランができました','Your plan is ready, ':'プランができました、',
+ 'Every day you get 3 small tasks made for you. Finish all 3 to grow your streak.':'毎日あなたに合った小さなタスクが3つ届きます。3つ全部できたら連続記録が伸びます。',
+ 'Next':'次へ','Try your first one':'まずは1つやってみよう','Had a glass of water today? Tap to log it. That is all it takes.':'今日お水を1杯飲みましたか？タップして記録。それだけでOK。',
+ '+ 1 glass of water':'+ お水を1杯','✓ Logged. Nice start!':'✓ 記録しました。いいスタート！','Skip for now':'今はスキップ',
+ 'See you tomorrow':'また明日','Put My Body Check on your home screen so it opens like an app, one tap a day.':'ホーム画面に追加すると、アプリのようにワンタップで開けます。',
+ 'Already on your home screen. Great!':'ホーム画面に追加済みです。','Add to home screen':'ホーム画面に追加','iPhone (Safari)':'iPhone（Safari）','Android (Chrome)':'Android（Chrome）',
+ 'Tap the Share button, then “Add to Home Screen”.':'共有ボタンをタップし、「ホーム画面に追加」を選びます。',
+ 'Tap ⋮ at the top right, then “Add to Home screen” or “Install app”.':'右上の ⋮ をタップし、「ホーム画面に追加」または「アプリをインストール」を選びます。',
+ 'Start my day':'今日をはじめる'
+});
+window.BC_JA_PAT.push(
+ [/^Drink (\d+) glasses$/,m=>`お水を${m[1]}杯`],
+ [/^(\d+) of (\d+) so far$/,m=>`${m[1]} / ${m[2]} 杯`],
+ [/^(\d+) short steps$/,m=>`${m[1]}つの簡単なステップ`],
+ [/^(\d+) days$/,m=>`${m[1]}日`],
+ [/^(\d+) of 3 done · finish all 3 to keep your streak$/,m=>`${m[1]} / 3 完了 · 3つ全部で連続記録キープ`],
+ [/^All done\. (\d+) days in a row!$/,m=>`全部できました。${m[1]}日連続！`],
+ [/^(\d+)-day streak! Amazing\.$/,m=>`${m[1]}日連続！すごい！`]
+);

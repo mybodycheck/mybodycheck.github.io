@@ -153,15 +153,8 @@ function renderToday(){const now=new Date(),h=now.getHours();
  if(ringAnim&&!matchMedia('(prefers-reduced-motion: reduce)').matches){countUp($('#score'),score)}ringAnim=false;
  if(score>=100&&lastScore<100&&lastScore>=0)burst($('#ring'));lastScore=score;
  $('#legend').innerHTML=parts.map(([n,,c,val,to])=>`<button type="button" data-to="${to}"><span class="dot" style="background:${c}"></span>${n}<em>${val}</em></button>`).join('');
- /* up next */
- const t=entries[today()]||{},w=waterPlan(),done=t.water||0,need=Math.max(0,w.by-done),r=routine();let nx;
- if(need>0&&w.cur>=0)nx=[`Drink ${need} glass${need>1?'es':''} of water`,`before ${w.end}:00`,'+ Glass','water'];
- else if(!(t.energy!=null||t.acne!=null||t.back!=null||t.poop))nx=['Check in: how do you feel?','takes 30 seconds','Check in','log'];
- else if(h>=19&&(t.pm||[]).length<r.pm.length)nx=['Night skincare',`${r.pm.length-(t.pm||[]).length} steps left`,'Show','pm'];
- else if(h<12&&(t.am||[]).length<r.am.length)nx=['Morning skincare',`${r.am.length-(t.am||[]).length} steps left`,'Show','am'];
- else if(done<w.G)nx=['You are on track',`${w.G-done} glasses left today`,'+ Glass','water'];
- else nx=['All done for now','Great care today. Rest well.',null,null];
- $('#next').innerHTML=`<p>${nx[0]}<small>${nx[1]}</small></p>${nx[2]?`<button type="button" data-act="${nx[3]}">${nx[2]}</button>`:''}`;
+ const t=entries[today()]||{},w=waterPlan(),done=t.water||0,need=Math.max(0,w.by-done),r=routine();
+ renderT3();
  /* water */
  $('#drops').innerHTML=Array.from({length:w.G},(_,i)=>`<button type="button" class="drop${i===popDrop?' pop':''}" data-i="${i}" aria-pressed="${i<done}" aria-label="Glass ${i+1}"><svg viewBox="0 0 34 40"><path d="M17 3c6 7.5 12 14 12 21a12 12 0 0 1-24 0c0-7 6-13.5 12-21z"/></svg></button>`).join('');
  $('#wText').textContent=`${done} of ${w.G} · ${parseFloat((done*.25).toFixed(2))} / ${parseFloat((w.G*.25).toFixed(2))} L`;
@@ -188,8 +181,6 @@ function renderToday(){const now=new Date(),h=now.getHours();
  tips.push(['var(--sleep)','Sleep','Phone away 30 minutes before bed.']);
  $('#tips').innerHTML=tips.slice(0,2).map(([col,a,b])=>`<div class="tip"><b><span class="dot" style="background:${col}"></span>${a}</b><p>${b}</p></div>`).join('')}
 $('#legend').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const t=b.dataset.to;if(t==='log')openCheckin();else{const c=$('#'+t);if(c.tagName==='DETAILS')c.open=true;c.scrollIntoView({behavior:'smooth',block:'center'})}});
-$('#next').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
- if(a==='water')addWater(1);else if(a==='log')openCheckin();else{$('#'+(a==='pm'?'pmBtn':'amBtn')).click();$('#c-skin').open=true;$('#c-skin').scrollIntoView({behavior:'smooth',block:'center'})}});
 function addWater(n){const v=Math.max(0,Math.min(glasses(),((entries[today()]||{}).water||0)+n));popDrop=n>0?v-1:-1;saveEntry(today(),{water:v});popDrop=-1;if(n>0){toast(v>=glasses()?'Water goal reached':'Glass added');if(v>=glasses())burst($('#drops'))}}
 $('#wPlus').addEventListener('click',()=>addWater(1));$('#wMinus').addEventListener('click',()=>addWater(-1));
 $('#drops').addEventListener('click',e=>{const b=e.target.closest('.drop');if(!b)return;const i=+b.dataset.i,d=(entries[today()]||{}).water||0,nv=d===i+1?i:i+1;popDrop=nv>d?i:-1;saveEntry(today(),{water:nv});popDrop=-1;if(nv>=glasses()&&d<glasses())burst($('#drops'))});
@@ -287,7 +278,7 @@ $('#region').addEventListener('change',()=>{const r=picked('region')[0];$('#cuis
 $('#obRegion').addEventListener('change',()=>{const r=picked('obRegion')[0];$('#obCuisineRow').hidden=!(r==='japan'||LANG==='ja')});
 /* ---------- onboarding (first time only) ---------- */
 let obShown=false;
-function maybeOnboard(){if(obShown||profile.onboarded||$('#app').hidden||view==='privacy')return;obShown=true;
+function maybeOnboard(){maybeWelcome();if(obShown||profile.onboarded||$('#app').hidden||view==='privacy')return;obShown=true;
  setPicked('obDiet',profile.diet?[profile.diet]:[]);setPicked('obSex',profile.sex?[profile.sex]:[]);setPicked('obCuisine',[foodMode()]);setPicked('obRegion',[region()]);$('#obCuisineRow').hidden=!showFoodMode();setPicked('obConcerns',profile.concerns||[]);applySex(true);setPicked('obWake',[profile.wake||'6:30']);setPicked('obFeed',profile.feed==null?[]:[profile.feed?'Yes':'No']);
  chrome(false);go('onboard')}
 $('#obStart').addEventListener('click',async()=>{const er=$('#obErr');er.textContent='';
@@ -295,7 +286,7 @@ $('#obStart').addEventListener('click',async()=>{const er=$('#obErr');er.textCon
  if(!$('#obAgree').checked){er.textContent='Please tick the box to continue.';return}
  const osx=picked('obSex')[0]||null;profile={...profile,sex:osx,diet:picked('obDiet')[0],region:picked('obRegion')[0]||region(),food:picked('obCuisine')[0]||foodMode(),concerns:picked('obConcerns'),wake:picked('obWake')[0]||'6:30',feed:picked('obFeed')[0]?picked('obFeed')[0]==='Yes':(profile.feed??null),lang:LANG,onboarded:true,agreed:today()};
  if(osx==='Man'){profile.concerns=profile.concerns.filter(c=>c!=='Periods');profile.feed=null}
- localSave();chrome(true);renderAll();go('today');setTimeout(()=>burst($('#ring')),500);await put('profile',profile)});
+ localSave();chrome(true);renderAll();go('today');setTimeout(openWelcome,450);await put('profile',profile)});
 
 /* ---------- plans ---------- */
 const PLAN_C={Free:'#75626C',Gold:'#B07A12',Platinum:'#5B6B7D',Diamond:'#2A86AE'};
@@ -436,7 +427,7 @@ const C2G={'Acne':'skin','Dry skin':'skin','Chapped lips':'skin','Hair fall':'ha
 /* one food choice: Indian | Japanese | Both. Outside Japan (in English) only Indian food is shown */
 const showFoodMode=()=>inJP()||LANG==='ja';
 function foodMode(){if(profile.food)return profile.food;const c=profile.cuisines;if(c&&c.length){const i=c.includes('Indian'),j=c.includes('Japanese');return i&&j?'Both':j?'Japanese':'Indian'}return LANG==='ja'?'Japanese':'Indian'}
-function cuisines(){if(!showFoodMode())return['Indian'];const m=foodMode();return m==='Japanese'?['Japanese']:m==='Both'?['Indian','Japanese','Indian × Japan']:inJP()?['Indian','Indian × Japan']:['Indian']}
+function cuisines(){if(!showFoodMode())return['Indian'];const m=foodMode();return m==='Japanese'?['Japanese']:m==='Both'?['Indian','Japanese','Indian × Japan']:['Indian']}
 function dietOk(d){const dt=profile.diet;if(dt==='Jain')return d.diet==='veg'&&d.jain;if(dt==='Vegetarian')return d.diet==='veg';if(dt==='Eggetarian')return d.diet!=='non';return true}
 function dishList(good){const cs=cuisines().map(c=>CUI[c]);return DATA.dishes.filter(d=>cs.includes(d.c)&&dietOk(d)&&(!good||d.good.includes(good)))}
 const dishById=id=>DATA.dishes.find(d=>d.id===id);
@@ -461,7 +452,7 @@ async function toggleAte(id){const cur=new Set((entries[today()]||{}).ate||[]);c
 
 /* sheet */
 function openSheet(html,mount){$('#sheetBody').innerHTML=html;$('#sheetWrap').hidden=false;document.body.style.overflow='hidden';if(mount)mount();const x=$('#sheetWrap .sheetx');x&&x.focus()}
-function closeSheet(){$('#sheetWrap').hidden=true;document.body.style.overflow='';$('#sheetBody').innerHTML=''}
+function closeSheet(){$('#sheetBody').classList.remove('welcome');$('#sheetWrap').hidden=true;document.body.style.overflow='';$('#sheetBody').innerHTML=''}
 $('#sheetWrap').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheetWrap').hidden)closeSheet()});
 
@@ -577,7 +568,7 @@ $('#careDetail').addEventListener('change',async e=>{const i=+e.target.dataset.i
 let foodGood='all';
 function renderFood(){const fm=foodMode();$('#fdMode').hidden=!showFoodMode();$$('#fdMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===fm));setPicked('fdGood',[foodGood]);
  const list=dishList(foodGood==='all'?null:foodGood);
- $('#fdSub').textContent=!showFoodMode()?'Indian home food for skin, hair, gut and energy.':fm==='Both'?'Indian and Japanese home food.':fm==='Japanese'?'Japanese home food. Tap “Indian” or “Both” for more.':'Indian home food, plus easy dishes made with Japanese shop ingredients.';
+ $('#fdSub').textContent=!showFoodMode()?'Indian home food for skin, hair, gut and energy.':fm==='Both'?'Indian and Japanese home food.':fm==='Japanese'?'Healthy Japanese home food. Tap “Both” to add Indian dishes.':'Healthy Indian home food. Tap “Both” to add Japanese dishes.';
  $('#dishGrid').innerHTML=list.length?list.map(d=>{const t=Lx(d);return`<button type="button" class="dish" data-dish="${d.id}">${dishArt(d)}<div data-notr><h4>${esc(t.n)}</h4><p>${esc(t.d)}</p></div><div class="tags">${dietTag(d)}</div></button>`}).join(''):`<p class="empty">${T('No dishes match. Try another filter.')}</p>`}
 chips('fdGood',[['all','All'],...GOODS],1);
 $('#fdMode').addEventListener('click',async e=>{const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===foodMode())return;profile={...profile,food:b.dataset.mode};localSave();renderFood();renderPlate();renderMe();if(uid)await put('profile',profile)});
@@ -588,7 +579,82 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-ate]');if(
  const tb=e.target.closest('[data-tab]');if(tb&&!tb.closest('.tabbar,#sidenav')){go(tb.dataset.tab)}});
 
 /* progress: streak and week */
-function renderStreak(){let s=0;for(let i=0;i<400;i++){const e=entries[shift(today(),-i)];if(e&&(e.energy!=null||e.acne!=null||e.back!=null||e.poop||e.water)){s++}else if(i>0)break}
+/* ---------- v8: Today's 3 ----------
+   Three small tasks a day: check-in, water, and one more that rotates by day from the user's concerns.
+   Tasks tick themselves when the user logs the thing anywhere in the app. All 3 done = a streak day. */
+const V8='2026-12-10';
+const dayNum=d=>Math.floor(new Date(d+'T12:00:00')/864e5);
+function t3Tasks(){const t=entries[today()]||{},c=profile.concerns||[],h=new Date().getHours(),r=routine(),G=glasses(),wn=Math.min(6,G);
+ const care=k=>((t.care||{})[k]||[]).length>0;
+ const T={
+  checkin:{ic:'☺',t:'Check in',s:'How do you feel? 30 seconds',done:t.energy!=null,go:'Start',act:'log'},
+  water:{ic:'💧',t:`Drink ${wn} glasses`,s:`${Math.min(t.water||0,wn)} of ${wn} so far`,done:(t.water||0)>=wn,go:'+ Glass',act:'water'},
+  skin:h<15?{ic:'✿',t:'Morning skincare',s:`${r.am.length} short steps`,done:(t.am||[]).length>=r.am.length,go:'Open',act:'am'}
+           :{ic:'☾',t:'Night skincare',s:`${r.pm.length} short steps`,done:(t.pm||[]).length>=r.pm.length,go:'Open',act:'pm'},
+  period:{ic:'◉',t:'Log your period today',s:'Flow and cramps, or “No period”',done:'flow' in t||'period' in t,go:'Open',act:'care:cycle'},
+  food:{ic:'🥗',t:'Eat one healthy dish',s:"Pick from today's plate",done:(t.ate||[]).length>0,go:'See',act:'plate'},
+  sleep:{ic:'☾',t:'Log last night’s sleep',s:'Two taps',done:t.sleep!=null,go:'Open',act:'sleep'},
+  hair:{ic:'✦',t:'One hair-care step',s:'From your hair routine',done:care('hair'),go:'Open',act:'care:hair'},
+  lips:{ic:'◡',t:'One lip-care step',s:'Balm, water or a gentle scrub',done:care('lips'),go:'Open',act:'care:lips'},
+  back:{ic:'⌇',t:'5-minute back stretch',s:'Gentle moves in Care',done:care('back'),go:'Open',act:'care:back'},
+  gut:{ic:'◍',t:'One step for your tummy',s:'Fermented food, fibre or water',done:care('gut'),go:'Open',act:'care:gut'}};
+ const pool=[];
+ if(c.includes('Acne')||c.includes('Dry skin')||!c.length)pool.push('skin');
+ if(periodOn())pool.push('period');
+ if(c.includes('Hair fall'))pool.push('hair');
+ if(c.includes('Chapped lips'))pool.push('lips');
+ if(c.includes('Back pain')||c.includes('Body ache'))pool.push('back');
+ if(c.includes('Tummy'))pool.push('gut');
+ if(c.includes('Tiredness'))pool.push('sleep');
+ pool.push('food');
+ /* on a period day, the period task always comes first in the pool */
+ const third=periodOn()&&(t.period||isPeriodSoon())?'period':pool[dayNum(today())%pool.length];
+ return ['checkin','water',third].map(k=>({k,...T[k]}))}
+function isPeriodSoon(){try{const ci=cycleInfo();return !ci.none&&(ci.on||ci.late>=-2)}catch(e){return false}}
+function streakDays(){let s=0;const t=entries[today()]||{};for(let i=t.t3?0:1;i<400;i++){const d=shift(today(),-i),e=entries[d];
+  const ok=e&&(e.t3||(d<V8&&(e.energy!=null||e.acne!=null||e.back!=null||e.poop||e.water)));if(ok)s++;else break}return s}
+let t3Celebrated=null;
+function renderT3(){const L=t3Tasks(),n=L.filter(x=>x.done).length,st=streakDays(),t=entries[today()]||{};
+ $('#next').innerHTML=`<div class="t3head"><h3>${T("Today's 3")}</h3><span class="streakpill${st?'':' zero'}" title="${T('Days in a row')}">🔥 ${st?T(st===1?'1 day':st+' days'):T('Start a streak')}</span></div>
+ <ul class="t3list">${L.map(x=>`<li class="${x.done?'done':''}"><span class="t3ic" aria-hidden="true">${x.done?'✓':x.ic}</span><div class="t3txt"><b>${T(x.t)}</b><small>${T(x.done?'Done':x.s)}</small></div>${x.done?'':`<button type="button" data-act="${x.act}">${T(x.go)}</button>`}</li>`).join('')}</ul>
+ <p class="t3foot">${n===3?T(st>1?`All done. ${st} days in a row!`:'All done. See you tomorrow!'):T(`${n} of 3 done · finish all 3 to keep your streak`)}</p>`;
+ if(n===3&&!t.t3&&t3Celebrated!==today()){t3Celebrated=today();setTimeout(async()=>{await saveEntry(today(),{t3:true});const s2=streakDays();burst($('#next'));
+  toast([3,7,14,21,30,50,100].includes(s2)?`${s2}-day streak! Amazing.`:'All 3 done today!')},50)}}
+$('#next').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='water')addWater(1);
+ else if(a==='log')openCheckin();
+ else if(a==='am'||a==='pm'){$('#'+(a==='pm'?'pmBtn':'amBtn')).click();$('#c-skin').open=true;$('#c-skin').scrollIntoView({behavior:'smooth',block:'center'})}
+ else if(a==='sleep'){$('#c-sleep').open=true;$('#c-sleep').scrollIntoView({behavior:'smooth',block:'center'})}
+ else if(a==='plate')$('#c-plate').scrollIntoView({behavior:'smooth',block:'center'});
+ else if(a.startsWith('care:')){careKey=a.slice(5);go('caredetail')}});
+/* ---------- v8: first-time welcome (3 steps, shown once) ---------- */
+let wlcShown=false,deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+function maybeWelcome(){if(wlcShown||!profile.onboarded||profile.welcomed||$('#app').hidden||view==='privacy')return;setTimeout(()=>{if(!profile.welcomed&&$('#sheetWrap').hidden)openWelcome()},900)}
+const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent),standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...profile,welcomed:today()};localSave();put('profile',profile)}
+ const nm=(user&&user.displayName||profile.name||'').split(' ')[0],dots=`<div class="wdots" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
+ const L=t3Tasks();let h;
+ if(step===1)h=`${dots}<div class="wart">🌱</div><h2 id="sheetTitle">${nm?T('Your plan is ready, ')+esc(nm):T('Your plan is ready')}</h2>
+  <p class="sub">${T('Every day you get 3 small tasks made for you. Finish all 3 to grow your streak.')}</p>
+  <ul class="wlist">${L.map(x=>`<li><span>${x.ic}</span>${T(x.t)}</li>`).join('')}</ul>
+  <button class="btn" type="button" data-w="2">${T('Next')}</button>`;
+ else if(step===2){const did=((entries[today()]||{}).water||0)>0;
+  h=`${dots}<div class="wart">💧</div><h2 id="sheetTitle">${T('Try your first one')}</h2>
+  <p class="sub">${T('Had a glass of water today? Tap to log it. That is all it takes.')}</p>
+  <button class="wbig${did?' done':''}" type="button" id="wWater" ${did?'disabled':''}>${did?T('✓ Logged. Nice start!'):T('+ 1 glass of water')}</button>
+  <button class="btn" type="button" data-w="3">${T(did?'Next':'Skip for now')}</button>`}
+ else{const canInstall=!!deferredInstall&&!standalone();
+  h=`${dots}<div class="wart">📲</div><h2 id="sheetTitle">${T('See you tomorrow')}</h2>
+  <p class="sub">${T('Put My Body Check on your home screen so it opens like an app, one tap a day.')}</p>
+  ${standalone()?`<p class="note">${T('Already on your home screen. Great!')}</p>`:canInstall?`<button class="btn soft" type="button" id="wInstall">${T('Add to home screen')}</button>`:
+   `<div class="howto"><p><b>${T(isIOS()?'iPhone (Safari)':'Android (Chrome)')}</b></p><p>${T(isIOS()?'Tap the Share button, then “Add to Home Screen”.':'Tap ⋮ at the top right, then “Add to Home screen” or “Install app”.')}</p></div>`}
+  <button class="btn" type="button" data-w="done">${T('Start my day')}</button>`}
+ openSheet(h,()=>{$('#sheetBody').classList.add('welcome');
+  const ww=$('#wWater');ww&&ww.addEventListener('click',()=>{addWater(1);burst(ww);openWelcome(2)});
+  const wi=$('#wInstall');wi&&wi.addEventListener('click',async()=>{try{deferredInstall.prompt();await deferredInstall.userChoice}catch(e){}deferredInstall=null;openWelcome(3)});
+  $$('#sheetBody [data-w]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.w;if(v==='done'){closeSheet();$('#sheetBody').classList.remove('welcome');go('today');burst($('#next'))}else openWelcome(+v)}))})}
+function renderStreak(){let s=streakDays();
  const w=last7().map(x=>x.e).filter(Boolean),ci=w.filter(e=>e.energy!=null||e.acne!=null||e.back!=null||e.poop).length,wa=avg(w,e=>e.water),ate=w.reduce((n,e)=>n+((e.ate||[]).length),0);
  $('#streak').innerHTML=`<div class="tile"><b>${s}</b><span>day streak</span></div><div class="tile"><b>${ci}/7</b><span>check-ins this week</span></div><div class="tile"><b>${wa==null?'–':wa.toFixed(1)}</b><span>glasses a day</span></div><div class="tile"><b>${ate}</b><span>healthy dishes eaten</span></div>`}
 
