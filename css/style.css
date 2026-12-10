@@ -575,3 +575,4 @@ details.fold>summary::after{content:none}
 /* v9.4: bottom menu labels stay on one line on small phones */
 .tabbar button{white-space:nowrap;min-width:0}
 @media(max-width:360px){.tabbar button{font-size:10.5px;letter-spacing:-.01em}}
+body[data-view=admin] .fab,body[data-view=plans] .fab,body[data-view=privacy] .fab{display:none}
