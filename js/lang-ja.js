@@ -236,3 +236,7 @@ window.BC_JA_PAT.push([/^Half your plate vegetables, a quarter protein \((.+)\),
 Object.assign(window.BC_JA,{'Day time':'日中','Work pattern':'生活パターン'});
 Object.assign(window.BC_JA,{'Snack':'おやつ','Snack, water and a stretch':'おやつ・水分・ストレッチ','How much':'目安の量','Portion':'目安'});
 Object.assign(window.BC_JA,{'Continue without an account':'アカウントなしで続ける'});
+Object.assign(window.BC_JA,{'came back (2+ days)':'再訪（2日以上）','regulars (5+ days)':'常連（5日以上）','return rate':'再訪率',
+ 'No one has started before today yet. Check again tomorrow.':'今日より前に始めた人はまだいません。明日また確認してください。',
+ 'Counts update when someone opens the app (once a day per person). Names and emails are not shown here; registered emails are in Firebase → Authentication.':'数はアプリを開いたときに更新されます（1人1日1回）。名前やメールはここには表示されません。登録者のメールは Firebase → Authentication で確認できます。'});
+window.BC_JA_PAT.push([/^Of (\d+) people who started before today, (\d+) came back on another day \((\d+) with an account, (\d+) guests?\)\.$/,m=>`今日より前に始めた${m[1]}人のうち、${m[2]}人が別の日にも開きました（アカウント${m[3]}人、ゲスト${m[4]}人）。`]);

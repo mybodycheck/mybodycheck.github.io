@@ -104,7 +104,7 @@ const isMan=()=>profile.sex==='Man';
 const periodOn=()=>!isMan()&&(profile.sex==='Woman'||(profile.concerns||[]).includes('Periods'));
 function applySex(pre,user){const sx=picked(pre?'obSex':'sex')[0],man=sx==='Man';
  const pc=$(`#${pre?'obConcerns':'concerns'} .chip[data-val="Periods"]`);if(pc){pc.hidden=man;if(man)pc.setAttribute('aria-pressed','false')}
- const fr=$(pre?'#obFeedRow':'#feedRow');if(fr)fr.hidden=man;
+ const fr=$(pre?'#obFeedRow':'#feedRow');if(fr)fr.hidden=man||sx==='Prefer not to say';
  if(user&&pre&&sx==='Woman'&&pc&&!pc.dataset.auto){pc.dataset.auto='1';pc.setAttribute('aria-pressed','true')}}
 /* old "Body ache" choice is now part of "Back or body pain" */
 /* wake-up stepper: [-] 8:00 [+], 30-minute steps, hold to go faster */
@@ -309,9 +309,9 @@ function renderMe(){$('#meName').textContent=(user&&user.displayName)||profile.n
  const wk=(profile.wake||'6:30').split(':').map(Number),wm=wk[0]*60+wk[1];
  alarmList=dayPlan().map(x=>[hmr(x.m,x.e),x.t]);
  $('#alarms').innerHTML=alarmList.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
- $('#doc').innerHTML=DOC.filter(([k])=>!(isMan()&&k==='dr')).map(([k,t])=>`<label><input type="checkbox" data-k="${k}" ${checks[k]?'checked':''}><span>${esc(loc(t))}</span></label>`).join('');
+ $('#doc').innerHTML=DOC.filter(([k])=>!((isMan()||profile.sex==='Prefer not to say')&&k==='dr')).map(([k,t])=>`<label><input type="checkbox" data-k="${k}" ${checks[k]?'checked':''}><span>${esc(loc(t))}</span></label>`).join('');
  $('#toAdmin').hidden=!isAdmin();$('#logout').textContent=guest&&!user?'Log in or sign up':'Log out'}
-$('#pSave').addEventListener('click',async()=>{const w=num($('#pW').value);const sx=picked('sex')[0]||profile.sex||null;profile={...profile,sex:sx,weight:w||null,feed:sx==='Man'?null:picked('feed')[0]?picked('feed')[0]==='Yes':null,diet:picked('diet')[0]||profile.diet||null,food:picked('cuisine')[0]||foodMode(),region:picked('region')[0]||region(),concerns:picked('concerns').filter(c=>sx!=='Man'||c!=='Periods'),wake:wakeVal('wake'),lang:LANG};localSave();renderAll();toast('Saved');await put('profile',profile)});
+$('#pSave').addEventListener('click',async()=>{const w=num($('#pW').value);const sx=picked('sex')[0]||profile.sex||null;profile={...profile,sex:sx,weight:w||null,feed:(sx==='Man'||sx==='Prefer not to say')?null:picked('feed')[0]?picked('feed')[0]==='Yes':null,diet:picked('diet')[0]||profile.diet||null,food:picked('cuisine')[0]||foodMode(),region:picked('region')[0]||region(),concerns:picked('concerns').filter(c=>sx!=='Man'||c!=='Periods'),wake:wakeVal('wake'),lang:LANG};localSave();renderAll();toast('Saved');await put('profile',profile)});
 
 $('#sex').addEventListener('change',()=>applySex(false));$('#obSex').addEventListener('change',()=>applySex(true,true));
 $('#region').addEventListener('change',()=>{const r=picked('region')[0];$('#cuisineRow').hidden=!(r==='japan'||LANG==='ja')});
@@ -325,7 +325,7 @@ $('#obStart').addEventListener('click',async()=>{const er=$('#obErr');er.textCon
  if(!picked('obDiet')[0]){er.textContent='Please choose what you eat.';return}
  if(!$('#obAgree').checked){er.textContent='Please tick the box to continue.';return}
  const osx=picked('obSex')[0]||null;profile={...profile,sex:osx,diet:picked('obDiet')[0],region:picked('obRegion')[0]||region(),food:picked('obCuisine')[0]||foodMode(),concerns:picked('obConcerns'),wake:wakeVal('obWake'),feed:picked('obFeed')[0]?picked('obFeed')[0]==='Yes':(profile.feed??null),lang:LANG,onboarded:true,agreed:today()};
- if(osx==='Man'){profile.concerns=profile.concerns.filter(c=>c!=='Periods');profile.feed=null}
+ if(osx==='Man'){profile.concerns=profile.concerns.filter(c=>c!=='Periods');profile.feed=null}if(osx==='Prefer not to say')profile.feed=null;
  localSave();chrome(true);renderAll();go('today');setTimeout(openWelcome,450);await put('profile',profile)});
 
 /* ---------- plans ---------- */
@@ -433,8 +433,13 @@ const isAdmin=()=>!!(user&&user.uid===ADMIN_UID);
 const dayN=n=>shift(today(),-n);
 async function loadAdmin(){if(!isAdmin()){go('me');return}$('#aWhen').textContent='Loading…';
  try{const snap=await db.collection('stats').get(),all=snap.docs.map(d=>d.data()),t=today(),d7=dayN(6),acc=all.filter(x=>!x.anon),live=acc.filter(x=>!x.deleted),guests=all.filter(x=>x.anon),on=all.filter(x=>!x.deleted);
-  const T=[[live.length,'accounts'],[guests.length,'guests'],[on.filter(x=>x.lastActive===t).length,'active today'],[on.filter(x=>(x.days||[]).some(y=>y>=d7)).length,'active 7 days'],[acc.filter(x=>x.created>=d7).length,'new 7 days'],[acc.filter(x=>x.deleted).length,'deleted']];
+  /* who came back: everyone who started before today, how many opened the app on another day */
+  const started=on.filter(x=>x.created&&x.created<t),back=started.filter(x=>(x.days||[]).length>=2),rate=started.length?Math.round(back.length/started.length*100):null,
+   backAcc=back.filter(x=>!x.anon).length,backG=back.length-backAcc;
+  const T=[[live.length,'accounts'],[guests.length,'guests'],[on.filter(x=>x.lastActive===t).length,'active today'],[on.filter(x=>(x.days||[]).some(y=>y>=d7)).length,'active 7 days'],[acc.filter(x=>x.created>=d7).length,'new 7 days'],[acc.filter(x=>x.deleted).length,'deleted'],
+   [on.filter(x=>(x.days||[]).length>=2).length,'came back (2+ days)'],[on.filter(x=>(x.days||[]).length>=5).length,'regulars (5+ days)'],[rate==null?'–':rate+'%','return rate']];
   $('#aStats').innerHTML=T.map(([n,l])=>`<div class="tile"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('#aNote').textContent=started.length?`Of ${started.length} people who started before today, ${back.length} came back on another day (${backAcc} with an account, ${backG} ${backG===1?'guest':'guests'}).`:'No one has started before today yet. Check again tomorrow.';
   const ser=[];for(let i=29;i>=0;i--){const d=dayN(i);ser.push({date:d,a:all.filter(x=>(x.days||[]).includes(d)).length,n:acc.filter(x=>x.created===d).length})}
   const mx=Math.max(5,Math.ceil(Math.max(...ser.map(x=>Math.max(x.a,x.n)))/5)*5);chart($('#aChart'),ser,[{f:x=>x.a,c:'#2A86AE'},{f:x=>x.n,c:'#A23D63'}],mx,[0,mx/2,mx]);
   $('#aWhen').textContent='updated '+new Date().toLocaleTimeString(LOC(), {hour:'2-digit',minute:'2-digit'})}catch(e){$('#aWhen').textContent='Could not load. Check the database rules.'}loadPlanList();loadWaitlist()}
@@ -514,7 +519,7 @@ function ciSections(){const c=profile.concerns||[],has=k=>c.includes(k),none=!c.
  if(none||has('Back pain')||has('Body ache'))S.push(['ciBack','Back or body pain',[['0','None'],['2','Mild'],['4','Medium'],['6','Strong'],['8','Severe']],1]);
  if(none||has('Tummy'))S.push(['ciPoop','Toilet',['None','Hard','Normal','Loose'],1],['ciBloat','Bloating',[['No','Not at all'],'A little','A lot'],1]);
  if(has('Teeth'))S.push(['ciTeeth','Teeth',['Fine','Sensitive','Gums bleed','Tooth pain'],0]);
- if(periodOn())S.push(['ciFlow','Period today',[['None','No period'],'Light','Medium','Heavy'],1]);else if(!isMan())S.push(['ciPeriod','Period',['On my period'],0]);return S}
+ if(periodOn())S.push(['ciFlow','Period today',[['None','No period'],'Light','Medium','Heavy'],1]);else if(!profile.sex)S.push(['ciPeriod','Period',['On my period'],0]);return S}
 function openCheckin(face){const e=entries[today()]||{},S=ciSections();let energy=face??e.energy??null;
  openSheet(`<h2 id="sheetTitle">${T('Check in')}</h2><p class="sub">${T('30 seconds. Skip anything you like.')}</p>
  <p class="q">${T('How do you feel today?')}</p><div class="faces" id="ciFaces">${facesHtml(energy)}</div>
