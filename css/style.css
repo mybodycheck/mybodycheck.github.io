@@ -579,3 +579,15 @@ body[data-view=admin] .fab,body[data-view=plans] .fab,body[data-view=privacy] .f
 
 /* v9.6 optional hint */
 .q .opt{display:block;font-weight:400;font-size:.85em;color:var(--muted,#7a6b70);margin-top:2px}
+
+/* v9.8 tablet: iPad portrait gets a wider column; iPad landscape gets roomier cards */
+@media(min-width:600px) and (max-width:899px){
+ .shell{max-width:640px}
+ .tabbar{width:min(100%,640px)}
+ .fab{right:max(16px,calc(50% - 304px))}
+}
+@media(min-width:900px) and (max-width:1180px){
+ #v-today .next.t3{grid-column:1/-1}
+ .skinhero b{font-size:28px}
+ html[lang=ja] .skinhero b{font-size:24px}
+}
