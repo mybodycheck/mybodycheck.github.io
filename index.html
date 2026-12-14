@@ -21,7 +21,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=10.8">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 <div class="shell">
@@ -63,7 +63,7 @@
    <button class="btn" type="submit" id="aSubmit">Log in</button>
   </form>
   <div class="center" id="resetRow"><button class="link" type="button" id="aReset">Forgot password?</button></div>
-  <div class="trywrap"><button class="trybtn" type="button" id="tryBtn">Try it first, no account needed</button><p class="note center">Your data stays on this phone. You can create an account later and keep it.</p></div>
+  <div class="trywrap"><button class="trybtn" type="button" id="tryBtn">Try it first, no account needed</button><p class="note center">No sign-up needed. Create a free account later to keep your progress.</p></div>
   <p class="note center">By continuing you agree to the <button class="link" type="button" data-go="privacy" style="font-size:12.5px;min-height:0;padding:0">privacy policy</button>. General wellness tips, not medical advice.</p>
   <p class="note center"><button class="link" type="button" data-go="about" style="font-size:12.5px;min-height:0;padding:0">About us</button></p>
  </div>
@@ -137,13 +137,16 @@
  <!-- ONBOARDING (first time) -->
  <section class="view" id="v-onboard" data-view="onboard" hidden>
   <div class="card w12 obcard">
+   <div class="obside">
    <div class="brand" style="margin-bottom:14px"><img class="mark" src="images/icon.svg" alt="">My Body Check</div>
    <div class="foodshot sm" role="img" aria-label="Healthy Indian and Japanese home food" data-photo="hero"></div>
    <h2>Welcome! Let's set up your plan</h2>
    <p class="sub" style="margin:6px 0 16px">Takes 30 seconds. You can change this later in Me.</p>
    <p class="q">Language</p>
    <div class="seg sm langseg" role="group" aria-label="Language" data-notr style="max-width:260px"><button type="button" data-lang="en">English</button><button type="button" data-lang="ja">日本語</button></div>
-   <p class="q">You are</p><div class="chips" id="obSex" style="--c:var(--berry)"></div>
+   </div>
+   <div class="obform">
+   <p class="q obfirst">You are</p><div class="chips" id="obSex" style="--c:var(--berry)"></div>
    <p class="q">What do you eat?</p><div class="chips" id="obDiet" style="--c:var(--gut)"></div>
    <p class="q">Where do you live?</p><div class="chips" id="obRegion" style="--c:var(--gut)"></div>
    <div id="obCuisineRow"><p class="q">Which food do you want to see?</p><div class="chips" id="obCuisine" style="--c:var(--berry)"></div></div>
@@ -154,6 +157,7 @@
    <label class="agree"><input type="checkbox" id="obAgree"><span>I understand this app gives general wellness tips, not medical advice, and I will see a doctor for medical problems.</span></label>
    <p class="err" id="obErr" role="alert"></p>
    <button class="btn" type="button" id="obStart" style="margin-top:12px">Start</button>
+   </div>
   </div>
  </section>
 
@@ -389,9 +393,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 
-<script src="js/config.js?v=10.8"></script>
-<script src="js/lang-ja.js?v=10.8"></script>
-<script src="js/data.js?v=10.8"></script>
-<script src="js/app.js?v=10.8"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/lang-ja.js?v=11"></script>
+<script src="js/data.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>
