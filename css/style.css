@@ -595,3 +595,8 @@ body[data-view=admin] .fab,body[data-view=plans] .fab,body[data-view=privacy] .f
 /* v10.1: Progress without the chart */
 @media(min-width:900px){#v-insights.nochart #noticeCard,#v-insights.nochart #gutCard{grid-column:span 6}#v-insights.nochart #histCard{grid-column:1/-1}}
 body[data-view=log] .fab{display:none}
+
+/* v10.4 sleep tiles: time on one line, small AM/PM */
+#slWind,#slBed,#slWake{white-space:nowrap}
+#slWind small,#slBed small,#slWake small{font-family:inherit;font-size:.55em;margin-left:3px;letter-spacing:.02em}
+@media(max-width:360px){#slWind,#slBed,#slWake{font-size:20px}}
