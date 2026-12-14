@@ -90,7 +90,7 @@ window.BC_JA={
 'Blood test: vitamin D, calcium, iron (ferritin), B12, thyroid':'血液検査：ビタミンD、カルシウム、鉄（フェリチン）、B12、甲状腺','Back: orthopedic clinic (整形外科) or physiotherapist':'腰：整形外科または理学療法士',
 'Ask about the stomach muscle gap after pregnancy (diastasis recti)':'産後の腹直筋離開について相談する','Skin: dermatologist (皮膚科) for cheek and jaw acne':'肌：頬やあごのニキビは皮膚科へ',
 'Teeth: dentist (歯科) check-up':'歯：歯科で検診','Gut: if toilet problems last weeks, 消化器内科':'腸：お通じの不調が数週間続くなら消化器内科へ','Show your history (Progress → Copy for doctor) to each doctor':'受診時は履歴（振り返り → 医師用にコピー）を見せましょう',
-'Plans & Premium':'プランとプレミアム','Dashboard':'ダッシュボード','Privacy policy':'プライバシーポリシー','Log out':'ログアウト','You':'あなた','Guest':'ゲスト','Saved on this phone only':'この端末にのみ保存','Saved on this phone':'この端末に保存',
+'Plans & Premium':'プランとプレミアム','Dashboard':'ダッシュボード','Privacy policy':'プライバシーポリシー','Log out':'ログアウト','You':'あなた','Guest':'ゲスト','Saved in this browser only':'このブラウザにのみ保存','Saved in this browser':'このブラウザに保存',
 /* onboarding */
 "Welcome! Let's set up your plan":'ようこそ！あなたのプランを作りましょう','Takes 30 seconds. You can change this later in Me.':'30秒で終わります。あとから「マイページ」で変更できます。',
 'What do you eat?':'食事のスタイルは？','What do you want to care for?':'ケアしたいことは？','When do you wake up?':'何時に起きますか？',
@@ -116,7 +116,7 @@ window.BC_JA={
 'Usage counts:':'利用状況：','the app counts which days it was opened and when accounts are made or deleted, with no name, email or health data.':'アプリが開かれた日と、アカウントの作成・削除日だけを数えます。名前・メール・健康データは含みません。',
 'Your control:':'あなたの管理：','delete everything at any time with the button below.':'下のボタンでいつでもすべて削除できます。','Health:':'健康について：','general wellness tips only. It does not diagnose or treat illness.':'一般的な健康情報のみです。病気の診断や治療は行いません。',
 'Contact:':'お問い合わせ：','Delete my account and data':'アカウントとデータを削除','Tap again to delete everything':'もう一度タップするとすべて削除します','This cannot be undone.':'元に戻せません。','Your data has been deleted':'データを削除しました',
-'Saved on this phone. Will sync later.':'この端末に保存しました。あとで同期します。','Could not reach your account. Saving on this phone.':'アカウントに接続できません。この端末に保存しています。'
+'Saved on this device. Will sync later.':'この端末に保存しました。あとで同期します。','Could not reach your account. Saving on this device.':'アカウントに接続できません。この端末に保存しています。'
 };
 
 /* v5 additions */
@@ -210,9 +210,9 @@ window.BC_JA_PAT.push(
 /* v8.1 */
 Object.assign(window.BC_JA,{'Back or body pain':'腰・体の痛み','Back and body pain':'腰・体の痛み','Back, neck, shoulders and muscle aches':'腰・首・肩・筋肉の痛み',
  'Not tracked yet this week':'今週はまだ記録なし',
- 'Try it first, no account needed':'まずは試してみる（登録不要）','Your data stays on this phone. You can create an account later and keep it.':'データはこの端末にだけ保存されます。あとでアカウントを作っても引き継げます。',
+ 'Try it first, no account needed':'まずは試してみる（登録不要）','No sign-up needed. Create a free account later to keep your progress.':'登録不要です。あとで無料アカウントを作れば記録を引き継げます。',
  'Create free account':'無料アカウントを作成',
- 'Your progress is saved only on this phone. Create a free account to keep it safe.':'記録はこの端末にだけ保存されています。無料アカウントを作って安全に保存しましょう。',
+ 'Your progress is linked to this browser only. Create a free account to keep it safe and use it on any device.':'記録はこのブラウザだけに紐づいています。無料アカウントを作ると、安全に保存でき、どの端末でも使えます。',
  'You are trying My Body Check. Create a free account any time to keep your progress.':'お試し中です。無料アカウントを作れば記録をずっと残せます。'});
 window.BC_JA_PAT.push([/^Acne this week: (mild|medium|strong) \(([\d.]+)\/5\)$/,m=>`今週のニキビ：${{mild:'軽い',medium:'中くらい',strong:'強い'}[m[1]]}（${m[2]}/5）`]);
 

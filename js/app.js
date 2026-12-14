@@ -51,7 +51,7 @@ let auth=null,db=null,uid=null,user=null,unsub=null,first=false,guest=false,trie
 try{guest=localStorage.getItem('bc-guest')==='1';profile=JSON.parse(localStorage.getItem('bc-profile')||'{}');products=JSON.parse(localStorage.getItem('bc-products')||'{}');entries=JSON.parse(localStorage.getItem('bc-entries')||'{}');checks=JSON.parse(localStorage.getItem('bc-checks')||'{}');photos=JSON.parse(localStorage.getItem('bc-photos')||'{}')}catch(e){}
 function localSave(){try{localStorage.setItem('bc-profile',JSON.stringify(profile));localStorage.setItem('bc-products',JSON.stringify(products));localStorage.setItem('bc-entries',JSON.stringify(entries));localStorage.setItem('bc-checks',JSON.stringify(checks));const pp={};Object.keys(photos).sort().slice(-30).forEach(k=>pp[k]=photos[k]);localStorage.setItem('bc-photos',JSON.stringify(pp))}catch(e){}}
 const store=()=>db&&uid?db.collection('data/users/'+uid):null;
-async function put(id,obj){const c=store();if(!c)return;try{await c.doc(id).set(obj)}catch(e){toast('Saved on this phone. Will sync later.')}}
+async function put(id,obj){const c=store();if(!c)return;try{await c.doc(id).set(obj)}catch(e){toast('Saved on this device. Will sync later.')}}
 async function saveEntry(d,patch){entries[d]={date:d,...(entries[d]||{}),...patch};localSave();renderAll();await put('e-'+d,entries[d])}
 const sorted=()=>Object.values(entries).sort((a,b)=>a.date<b.date?-1:1);
 
@@ -201,7 +201,7 @@ function renderToday(){const now=new Date(),h=now.getHours();
  $('#hiDate').textContent=now.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
  const ini=((nm||(user&&user.email)||'')[0]||'').toUpperCase(),icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.2 7.5-5.2s6.2 1.6 7.5 5.2"/></svg>';
  ['#avatarBtn','#meAv','#sideAv'].forEach(q=>$(q).innerHTML=ini?esc(ini):icon);
- $('#sideName').textContent=(user&&user.displayName)||profile.name||(guest?'Guest':'You');$('#sideEmail').textContent=user&&user.email?user.email:guest?'Saved on this phone':'';
+ $('#sideName').textContent=(user&&user.displayName)||profile.name||(guest?'Guest':'You');$('#sideEmail').textContent=user&&user.email?user.email:guest?'Saved in this browser':'';
  const {parts,score}=computeScore();$('#score').textContent=score;
  let g='';parts.forEach(([,v,c],i)=>{const a0=i*90+4,a1=i*90+86;g+=`<path d="${arc(75,75,62,a0,a1)}" fill="none" stroke="#F0DCE4" stroke-width="13" stroke-linecap="round"/>`;if(v>0.02)g+=`<path class="arcfill" pathLength="1" d="${arc(75,75,62,a0,a0+(a1-a0)*Math.min(1,v))}" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round"/>`;else g+='<g></g>'});
  $('#ring').innerHTML=g;const rg=$('#ring');rg.classList.toggle('anim',ringAnim);
@@ -329,7 +329,7 @@ const ro=new ResizeObserver(()=>drawCharts());['#mainChart','#skChart'].forEach(
 /* ---------- Me ---------- */
 const DOC=[['blood','Blood test: vitamin D, calcium, iron (ferritin), B12, thyroid'],['ortho','Back: orthopedic clinic (整形外科) or physiotherapist'],['dr','Ask about the stomach muscle gap after pregnancy (diastasis recti)'],['derm','Skin: dermatologist (皮膚科) for cheek and jaw acne'],['dent','Teeth: dentist (歯科) check-up'],['gutdr','Gut: if toilet problems last weeks, 消化器内科'],['show','Show your history (Progress → Copy for doctor) to each doctor']];
 let alarmList=[];
-function renderMe(){$('#meName').textContent=(user&&user.displayName)||profile.name||(guest?'Guest':'You');$('#meEmail').textContent=user&&user.email?user.email:guest?'Saved on this phone only':'';
+function renderMe(){$('#meName').textContent=(user&&user.displayName)||profile.name||(guest?'Guest':'You');$('#meEmail').textContent=user&&user.email?user.email:guest?'Saved in this browser only':'';
  if(document.activeElement!==$('#pW'))$('#pW').value=profile.weight||'';setPicked('feed',stage());fixNone('feed');setPicked('sex',profile.sex?[profile.sex]:[]);setPicked('diet',profile.diet?[profile.diet]:[]);setPicked('cuisine',[foodMode()]);setPicked('region',[region()]);$('#cuisineRow').hidden=!showFoodMode();setPicked('concerns',profile.concerns);applySex(false);setWake('wake');
  const pl=curPlan();$('#meBadge').hidden=pl==='Free';if(pl!=='Free'){$('#meBadge').textContent=pl;$('#meBadge').style.setProperty('--pc',PLAN_C[pl])}
  const wk=(profile.wake||'6:30').split(':').map(Number),wm=wk[0]*60+wk[1];
@@ -452,7 +452,7 @@ function startSync(){if(unsub)unsub();first=false;loadMyPlan();
   if(s.empty&&!s.metadata.fromCache&&!first){first=true;const c=store();Object.values(entries).forEach(r=>c.doc('e-'+r.date).set(r).catch(()=>{}));Object.entries(photos).forEach(([d,img])=>c.doc('p-'+d).set({date:d,img}).catch(()=>{}));
    Object.values(products).forEach(p=>c.doc(p.id).set(p).catch(()=>{}));if(Object.keys(profile).length)c.doc('profile').set(profile).catch(()=>{});if(Object.keys(checks).length)c.doc('checklist').set({...checks}).catch(()=>{});maybeOnboard();return}
   first=true;entries=next;photos=ph;products=pr;profile=np?{...np}:profile;checks=ck?{...ck}:{};localSave();renderAll();if(view==='log')fillLog();maybeOnboard()},
-  ()=>toast('Could not reach your account. Saving on this phone.'))}
+  ()=>toast('Could not reach your account. Saving on this device.'))}
 async function track(u){try{const t=today();let last=null;try{last=localStorage.getItem('bc-seen-'+u.uid)}catch(e){}if(last===t)return;
  const r=db.collection('stats').doc(u.uid),g=await r.get(),v={lastActive:t,days:firebase.firestore.FieldValue.arrayUnion(t),anon:!!u.isAnonymous};if(!g.exists)v.created=t;await r.set(v,{merge:true});try{localStorage.setItem('bc-seen-'+u.uid,t)}catch(e){}}catch(e){}}
 const isAdmin=()=>!!(user&&user.uid===ADMIN_UID);
@@ -773,7 +773,7 @@ function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...pro
   $$('#sheetBody [data-w]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.w;if(v==='done'){closeSheet();$('#sheetBody').classList.remove('welcome');go('today');burst($('#next'))}else openWelcome(+v)}))})}
 $('#tryBtn').addEventListener('click',()=>{guest=true;try{localStorage.setItem('bc-guest','1')}catch(e){}enterApp();if(auth&&!triedAnon){triedAnon=true;auth.signInAnonymously().catch(()=>{})}});
 function renderGuestBar(){const g=guest&&!user,el=$('#guestBar');if(!el)return;el.hidden=!g;
- if(g){const d=Object.keys(entries).length;$('#guestText').textContent=T(d>=2?'Your progress is saved only on this phone. Create a free account to keep it safe.':'You are trying My Body Check. Create a free account any time to keep your progress.')}}
+ if(g){const d=Object.keys(entries).length;$('#guestText').textContent=T(d>=2?'Your progress is linked to this browser only. Create a free account to keep it safe and use it on any device.':'You are trying My Body Check. Create a free account any time to keep your progress.')}}
 $('#guestSignup').addEventListener('click',()=>{setMode('signup');screen('auth');$('#tryBtn').textContent=T('Continue without an account');window.scrollTo(0,0)});
 function renderStreak(){let s=streakDays();
  const w=last7().map(x=>x.e).filter(Boolean),ci=w.filter(e=>e.energy!=null||e.acne!=null||e.back!=null||e.poop).length,wa=avg(w,e=>e.water),ate=w.reduce((n,e)=>n+((e.ate||[]).length),0);
