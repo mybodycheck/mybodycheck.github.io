@@ -605,3 +605,20 @@ body[data-view=log] .fab{display:none}
 .dish{position:relative}
 .dish.ate{outline:2px solid #3E8A5B;outline-offset:-2px;background:#F1F8F3}
 .atebadge{position:absolute;top:10px;right:10px;z-index:2;background:#3E8A5B;color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px}
+
+/* v11 onboarding on laptop/desktop: two-part card */
+@media(min-width:1000px){
+ #v-onboard{max-width:1120px!important;margin:24px auto}
+ .obcard{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:0;padding:0;overflow:hidden;border-radius:28px;box-shadow:0 18px 50px rgba(120,40,70,.10)}
+ .obside{background:#FBEFF3;padding:36px 32px;align-self:stretch}
+ .obside .foodshot{margin:8px 0 22px}
+ .obside h2{font-size:30px;line-height:1.2}
+ .obform{padding:30px 40px 36px}
+ .obform .obfirst{margin-top:0}
+ .obform #obStart{max-width:320px}
+}
+@media(min-width:900px){
+ body[data-view=onboard] #app:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ body[data-view=onboard] #app>.top,body[data-view=onboard] #app>main{grid-column:1}
+ body[data-view=onboard] .side{display:none}
+}
