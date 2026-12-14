@@ -71,7 +71,7 @@ let view='today';
 let ringAnim=true;
 function go(v){document.body.dataset.view=v;const changed=view!==v||!$('[data-view='+v+']').classList.contains('enter');view=v;$$('main .view').forEach(s=>{s.hidden=s.dataset.view!==v;if(s.dataset.view===v&&changed){s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter')}});
  if(v==='today'&&changed){ringAnim=true;renderToday()}
- const tabOf={caredetail:'care',skin:'care',log:'today',plans:'me',admin:'me',privacy:'me',onboard:'today'}[v]||v;
+ const tabOf={caredetail:'care',skin:'care',log:'today',plans:'me',admin:'me',privacy:'me',about:'me',onboard:'today'}[v]||v;
  $$('.tabbar button,#sidenav button').forEach(b=>b.dataset.tab===tabOf?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(v==='caredetail')renderCareDetail();if(v==='food')renderFood();if(v==='care')renderCare();if(v==='insights')renderStreak();
  window.scrollTo(0,0);if(v==='log')fillLog();if(v==='admin')loadAdmin();drawCharts()}
@@ -80,7 +80,7 @@ $('#sidenav').innerHTML=$('.tabbar').innerHTML;
 $('#sideMe').addEventListener('click',()=>go('me'));
 $('#avatarBtn').addEventListener('click',()=>go('me'));
 let backTo='me';
-document.addEventListener('click',e=>{const p=e.target.closest('[data-go=privacy]');if(p){if(!$('#auth').hidden){backTo='auth';screen('app');chrome(false)}else backTo=view;go('privacy');return}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-go=privacy],[data-go=about]');if(p){if(!$('#auth').hidden){backTo='auth';screen('app');chrome(false)}else backTo=view;go(p.dataset.go);return}
  if(e.target.closest('[data-back]')){if(backTo==='auth'&&!user&&!guest){screen('auth')}else go(view==='admin'?'me':backTo)}});
 addEventListener('scroll',()=>$('#top').classList.toggle('scrolled',scrollY>4),{passive:true});
 
@@ -344,7 +344,7 @@ $('#region').addEventListener('change',()=>{const r=picked('region')[0];$('#cuis
 $('#obRegion').addEventListener('change',()=>{const r=picked('obRegion')[0];$('#obCuisineRow').hidden=!(r==='japan'||LANG==='ja')});
 /* ---------- onboarding (first time only) ---------- */
 let obShown=false;
-function maybeOnboard(){maybeWelcome();if(obShown||profile.onboarded||$('#app').hidden||view==='privacy')return;obShown=true;
+function maybeOnboard(){maybeWelcome();if(obShown||profile.onboarded||$('#app').hidden||view==='privacy'||view==='about')return;obShown=true;
  setPicked('obDiet',profile.diet?[profile.diet]:[]);setPicked('obSex',profile.sex?[profile.sex]:[]);setPicked('obCuisine',[foodMode()]);setPicked('obRegion',[region()]);$('#obCuisineRow').hidden=!showFoodMode();setPicked('obConcerns',profile.concerns||[]);applySex(true);setWake('obWake');setPicked('obFeed',stage());fixNone('obFeed');
  chrome(false);go('onboard')}
 $('#obStart').addEventListener('click',async()=>{const er=$('#obErr');er.textContent='';
@@ -683,7 +683,7 @@ $('#meals').addEventListener('click',e=>{const b=e.target.closest('[data-swap]')
 function renderFood(){renderMeals();const fm=foodMode();$('#fdMode').hidden=!showFoodMode();$$('#fdMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===fm));setPicked('fdGood',[foodGood]);
  const list=dishList(foodGood==='all'?null:foodGood);
  $('#fdSub').textContent=!showFoodMode()?'Indian home food for skin, hair, gut and energy.':fm==='Both'?'Indian and Japanese home food.':fm==='Japanese'?'Healthy Japanese home food. Tap “Both” to add Indian dishes.':'Healthy Indian home food. Tap “Both” to add Japanese dishes.';
- $('#dishGrid').innerHTML=list.length?list.map(d=>{const t=Lx(d);return`<button type="button" class="dish" data-dish="${d.id}">${dishArt(d)}<div data-notr><h4>${esc(t.n)}</h4><p>${esc(t.d)}</p></div><div class="tags">${dietTag(d)}</div></button>`}).join(''):`<p class="empty">${T('No dishes match. Try another filter.')}</p>`}
+ const ateT=new Set((entries[today()]||{}).ate||[]);$('#dishGrid').innerHTML=list.length?list.map(d=>{const t=Lx(d),at=ateT.has(d.id);return`<button type="button" class="dish${at?' ate':''}" data-dish="${d.id}">${at?`<span class="atebadge">${T('Eaten today ✓')}</span>`:''}${dishArt(d)}<div data-notr><h4>${esc(t.n)}</h4><p>${esc(t.d)}</p></div><div class="tags">${dietTag(d)}</div></button>`}).join(''):`<p class="empty">${T('No dishes match. Try another filter.')}</p>`}
 chips('fdGood',[['all','All'],...GOODS],2);
 $('#fdMode').addEventListener('click',async e=>{const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===foodMode())return;profile={...profile,food:b.dataset.mode};localSave();renderFood();renderPlate();renderMe();if(uid)await put('profile',profile)});
 $('#fdGood').addEventListener('change',()=>{foodGood=picked('fdGood')[0]||'all';renderFood()});
@@ -698,7 +698,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-ate]');if(
    Tasks tick themselves when the user logs the thing anywhere in the app. All 3 done = a streak day. */
 const V8='2026-12-10';
 const dayNum=d=>Math.floor(new Date(d+'T12:00:00')/864e5);
-function t3Tasks(){const t=entries[today()]||{},c=profile.concerns||[],h=new Date().getHours(),r=routine(),G=glasses(),wn=Math.min(6,G);
+function t3Tasks(){const t=entries[today()]||{},c=profile.concerns||[],h=new Date().getHours(),r=routine(),G=glasses(),wn=G;
  const care=k=>((t.care||{})[k]||[]).length>0;
  const T={
   checkin:{ic:'☺',t:'Check in',s:'How do you feel? 30 seconds',done:t.energy!=null,go:'Start',act:'log'},
@@ -747,7 +747,7 @@ $('#next').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
 /* ---------- v8: first-time welcome (3 steps, shown once) ---------- */
 let wlcShown=false,deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
-function maybeWelcome(){if(wlcShown||!profile.onboarded||profile.welcomed||$('#app').hidden||view==='privacy')return;setTimeout(()=>{if(!profile.welcomed&&$('#sheetWrap').hidden)openWelcome()},900)}
+function maybeWelcome(){if(wlcShown||!profile.onboarded||profile.welcomed||$('#app').hidden||view==='privacy'||view==='about')return;setTimeout(()=>{if(!profile.welcomed&&$('#sheetWrap').hidden)openWelcome()},900)}
 const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent),standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...profile,welcomed:today()};localSave();put('profile',profile)}
  const nm=(user&&user.displayName||profile.name||'').split(' ')[0],dots=`<div class="wdots" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
