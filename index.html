@@ -21,7 +21,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=10.2">
+<link rel="stylesheet" href="css/style.css?v=10.5">
 </head>
 <body>
 <div class="shell">
@@ -116,7 +116,7 @@
   <details class="card w4 fold" id="c-sleep">
    <summary class="head"><span class="ico" style="background:#E6EAF6;color:var(--sleep)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><h3>Sleep</h3><span class="sub" id="slAvg"></span><span class="chev" aria-hidden="true"></span></summary>
    <div class="tiles" style="margin-bottom:12px"><div class="tile"><b id="slWind">22:00</b><span>phone away</span></div><div class="tile"><b id="slBed">22:30</b><span>in bed</span></div><div class="tile"><b id="slWake">6:30</b><span>wake up</span></div></div>
-   <p class="q">Last night I slept</p>
+   <p class="q" id="slQ">Last night I slept</p>
    <div class="chips" id="slept"></div>
   </details>
 
@@ -176,7 +176,8 @@
    <p class="q">Where</p><div class="chips" id="areas" style="--c:var(--skin)"></div>
    <p class="q">Face photo (optional)</p>
    <div class="photo"><img id="phImg" alt="Today's face photo" hidden><label class="upl"><input type="file" accept="image/*" id="phIn">Add photo</label></div>
-   <details style="margin-top:10px"><summary>Skin meter numbers</summary>
+   <details style="margin-top:10px"><summary>Skin meter numbers (only if you have one)</summary>
+    <p class="sub" style="margin:6px 0 0">A skin meter is a small device that measures moisture and oil. No meter? Skip this.</p>
     <div class="grid2 mini" style="margin-top:8px">
      <label class="field">Cheek moisture %<input type="number" id="moist" inputmode="decimal"></label>
      <label class="field">Cheek oil %<input type="number" id="oil" inputmode="decimal"></label>
@@ -193,6 +194,7 @@
    <p class="q">Lips today</p><div class="chips" id="lips" style="--c:var(--skin)"></div>
    <p class="q">Teeth</p><div class="chips" id="teeth" style="--c:var(--body)"></div>
    <p class="q">Period</p><div class="chips" id="period" style="--c:var(--skin)"></div>
+   <div class="center" style="margin-top:10px"><button class="link" type="button" id="logMore">Show all questions</button></div>
   </div>
 
   <div class="sec w6">
@@ -215,7 +217,7 @@
  <section class="view" id="v-skin" data-view="skin" hidden>
   <div class="row w12"><button class="link" type="button" data-backto="care">‹ Care</button></div>
   <div class="skinhero w5"><span class="sub" id="skFrom">Your skin type</span><b id="skType">Not measured yet</b><p id="skTip" style="font-size:14px"></p></div>
-  <div class="card w7"><div class="head"><h3>Moisture and oil</h3></div><div class="fig"><svg id="skChart" role="img" aria-label="Skin moisture and oil over time"></svg></div>
+  <div class="card w7" id="skChartCard"><div class="head"><h3>Moisture and oil</h3></div><div class="fig"><svg id="skChart" role="img" aria-label="Skin moisture and oil over time"></svg></div>
    <div class="key"><span><i style="background:var(--water)"></i>Cheek moisture</span><span><i style="background:var(--skin)"></i>Cheek oil</span><span><i style="background:#C98A1B"></i>T-zone oil</span></div></div>
   <div class="card w5"><div class="head"><h3>Photo diary</h3><span class="sub">compare week by week</span></div><div class="photos" id="photos"></div></div>
   <div class="card w7">
@@ -370,9 +372,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 
-<script src="js/config.js?v=10.2"></script>
-<script src="js/lang-ja.js?v=10.2"></script>
-<script src="js/data.js?v=10.2"></script>
-<script src="js/app.js?v=10.2"></script>
+<script src="js/config.js?v=10.5"></script>
+<script src="js/lang-ja.js?v=10.5"></script>
+<script src="js/data.js?v=10.5"></script>
+<script src="js/app.js?v=10.5"></script>
 </body>
 </html>
