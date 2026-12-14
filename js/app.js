@@ -1,5 +1,6 @@
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let logAll=false;
 const esc=s=>String(s??'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const dstr=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 /* late risers and night shift: the day starts 4 hours before wake-up, so 2 am still counts as the same day */
@@ -101,7 +102,8 @@ scale('acne',[[0,0,'Clear'],[1,1,'Few'],[2,2,'Some'],[3,3,'Many'],[4,4,'Lots'],[
 scale('back',[[0,0,'None'],[2,2,'Mild'],[4,4,'Medium'],[6,6,'Strong'],[8,8,'Severe'],[10,10,'Worst']]);
 scale('energy',[[1,1,'Drained'],[2,2,'Tired'],[3,3,'OK'],[4,4,'Good'],[5,5,'Great']]);
 chips('areas',['Cheeks','Jaw','Chin','Forehead','Nose']);chips('hair',[['Low','Little'],'Normal','High','Very high'],1);chips('teeth',['Fine','Sensitive','Gums bleed','Tooth pain']);
-chips('lips',['Fine','Dry','Cracked','Bleeding'],1);chips('period',['On my period']);chips('poop',['None','Hard','Normal','Loose'],1);chips('bloat',[['No','Not at all'],'A little','A lot'],1);chips('ferm',['Curd (dahi)','Buttermilk (chaas)','Idli or dosa','Yogurt','Natto','Miso','Tsukemono','Kimchi']);
+chips('lips',['Fine','Dry','Cracked','Bleeding'],1);chips('period',['On my period']);chips('poop',['None','Hard','Normal','Loose'],1);chips('bloat',[['No','Not at all'],'A little','A lot'],1);$('#logMore').addEventListener('click',()=>{logAll=true;$$('#acne,#areas,#back,#hair,#lips,#teeth').forEach(x=>{x.hidden=false;x.previousElementSibling.hidden=false});$('#logMore').hidden=true});
+chips('ferm',['Curd (dahi)','Buttermilk (chaas)','Idli or dosa','Yogurt','Natto','Miso','Tsukemono','Kimchi']);
 /* gender: period features only for women, or for anyone who picks "Periods" themselves. Men never see them. */
 const SEXES=['Woman','Man','Prefer not to say'];
 const isMan=()=>profile.sex==='Man';
@@ -217,12 +219,13 @@ function renderToday(){const now=new Date(),h=now.getHours();
  $('#sType').textContent=`${(t.am||[]).length+(t.pm||[]).length} of ${r.am.length+r.pm.length} done`;
  $('#steps').innerHTML=list.map((s,i)=>`<label><input type="checkbox" data-i="${i}" ${doneS.includes(i)?'checked':''}><span>${esc(s)}</span></label>`).join('');
  /* sleep */
- const wk=(profile.wake||'6:30').split(':').map(Number),wm=wk[0]*60+wk[1];$('#slWind').textContent=hm(wm-510);$('#slBed').textContent=hm(wm-480);$('#slWake').textContent=hm(wm);
+ const wk=(profile.wake||'6:30').split(':').map(Number),wm=wk[0]*60+wk[1];const tt=m=>{const x=hm(m),k=x.match(/^(.*) (AM|PM)$/);return k?`${esc(k[1])}<small>${k[2]}</small>`:esc(x)};$('#slWind').innerHTML=tt(wm-510);$('#slBed').innerHTML=tt(wm-480);$('#slWake').innerHTML=tt(wm);
+ const ns=wm>=720||wm<240;$('#slQ').textContent=T(ns?'My last sleep':'Last night I slept');
  const inv=Object.entries(SL).find(([,v])=>v===t.sleep);setPicked('slept',inv?[inv[0]]:[]);
  const sa=avg(sorted().slice(-7),e=>e.sleep);$('#slAvg').textContent=t.sleep!=null?(sa==null?'Logged':`avg ${sa.toFixed(1)}h`):'Tap to log';
  /* tips */
  const c=profile.concerns||[],L=sorted().slice(-7),veg=profile.diet==='Vegetarian'||profile.diet==='Jain',egg=profile.diet==='Eggetarian';
- const J=inJP(),tips=[['var(--gut)','Fermented food',J?'One today: curd (dahi), natto, miso soup or plain yogurt.':'One today: curd (dahi), buttermilk (chaas), idli or dosa.'],['var(--gut)','Fibre',J?'Five servings of vegetables and fruit. Dal, seaweed and mushrooms count.':'Five servings of vegetables and fruit. Dal, sprouts and salad count.'],['var(--body)','Move','A 10-minute walk after lunch helps digestion and your back.']];
+ const J=inJP(),fmT=foodMode(),tips=[['var(--gut)','Fermented food',fmT==='Japanese'?'One today: natto, miso soup or plain yogurt.':fmT==='Both'?'One today: curd (dahi), natto, miso soup or plain yogurt.':'One today: curd (dahi), buttermilk (chaas), idli or dosa.'],['var(--gut)','Fibre',fmT==='Japanese'?'Five servings of vegetables and fruit. Seaweed, mushrooms and beans count.':fmT==='Both'?'Five servings of vegetables and fruit. Dal, seaweed and mushrooms count.':'Five servings of vegetables and fruit. Dal, sprouts and salad count.'],['var(--body)','Move','A 10-minute walk after lunch helps digestion and your back.']];
  if(c.includes('Back pain')||(avg(L,e=>e.back)||0)>=3)tips.unshift(['var(--body)','Back care','Lift with bent knees and a straight back. A physio can give exercises made for you.']);
  const last=sorted().reverse()[0];if(last&&(last.poop==='Hard'||last.poop==='None'))tips.unshift(['var(--gut)','Toilet','Two extra glasses of water and a kiwi or prunes today.']);
  if(c.includes('Chapped lips'))tips.unshift(['var(--skin)','Lips','Fragrance-free lip balm, try not to lick your lips, and use a humidifier in winter.']);
@@ -250,6 +253,9 @@ function dayLabel(d){return d===today()?'Today':d===shift(today(),-1)?'Yesterday
 function fillLog(){const e=entries[logDate]||{};$('#dLabel').textContent=dayLabel(logDate);$('#dNext').disabled=logDate>=today();
  setScale('acne',e.acne);setScale('back',e.back);setScale('energy',e.energy);setPicked('areas',e.areas);setPicked('hair',e.hair?[e.hair]:[]);setPicked('lips',e.lips?[e.lips]:[]);setPicked('teeth',e.teeth);setPicked('period',e.period?['On my period']:[]);
  {const po=periodOn();$('#period').hidden=!po;$('#period').previousElementSibling.hidden=!po;
+  const cc=profile.concerns||[],sh=(id,on)=>{$('#'+id).hidden=!on;$('#'+id).previousElementSibling.hidden=!on},
+   LQ=[['acne','Acne'],['areas','Acne'],['back','Back pain'],['hair','Hair fall'],['lips','Chapped lips'],['teeth','Teeth']];
+  LQ.forEach(([id,c])=>sh(id,logAll||cc.includes(c)));$('#logMore').hidden=logAll||LQ.every(([,c])=>cc.includes(c));
   const fm=foodMode(),J=['Natto','Miso','Tsukemono','Kimchi'],I=['Curd (dahi)','Buttermilk (chaas)','Idli or dosa'];
   $$('#ferm .chip').forEach(c=>{c.hidden=(fm==='Indian'&&J.includes(c.dataset.val))||(fm==='Japanese'&&I.includes(c.dataset.val))})}
  setPicked('poop',e.poop?[e.poop]:[]);setPicked('bloat',e.bloat?[e.bloat]:[]);setPicked('ferm',e.ferm);
@@ -270,7 +276,7 @@ $('#saveLog').addEventListener('click',async()=>{const p={acne:scaleVal('acne'),
 /* ---------- Skin ---------- */
 const VERD=['Better','Same','Worse','Itchy or red'];let prodImg=null;
 function renderSkin(){const ls=lastSkin(),st=skinType(ls);$('#skType').textContent=st?skinName(st[0]):'Not measured yet';
- $('#skTip').textContent=st?st[1]:'Add skin meter numbers in Check in to find your skin type.';$('#skFrom').textContent=ls?'Your skin type · from '+dayLabel(ls.date):'Your skin type';
+ $('#skTip').textContent=st?st[1]:'Optional. If you have a skin meter (a small device that measures moisture and oil), add its numbers in Check in to find your skin type.';$('#skChartCard').hidden=!ls;$('#skFrom').textContent=ls?'Your skin type · from '+dayLabel(ls.date):'Your skin type';
  const ph=Object.keys(photos).sort().reverse();$('#photos').innerHTML=ph.length?ph.map(d=>`<figure><img src="${photos[d]}" alt="Face photo ${d}"><figcaption>${d.slice(5).replace('-','/')}</figcaption></figure>`).join(''):'<p class="sub" style="grid-column:1/-1">Add a face photo in Check in to start your diary.</p>';
  const l=Object.values(products).sort((a,b)=>a.added<b.added?1:-1);
  $('#prodList').innerHTML=l.map(p=>{const rs=p.reactions||[],td=rs.find(r=>r.date===today()),bad=rs.some(r=>r.r==='Itchy or red')||rs.filter(r=>r.r==='Worse').length>=2,cnt=VERD.map(r=>[r,rs.filter(x=>x.r===r).length]).filter(x=>x[1]);
@@ -350,7 +356,7 @@ $('#obStart').addEventListener('click',async()=>{const er=$('#obErr');er.textCon
 
 /* ---------- plans ---------- */
 const PLAN_C={Free:'#75626C',Gold:'#B07A12',Platinum:'#5B6B7D',Diamond:'#2A86AE'};
-const PLANS=[['Free','Free forever',['Daily check-in, water and sleep','Basic skin, hair, lips and back tips','30 Indian and Japanese dishes','5 basic yoga poses']],
+const PLANS=[['Free','Free forever',['Daily check-in, water and sleep','Basic skin, hair, lips and back tips','60+ healthy home dishes','5 basic yoga poses']],
  ['Gold','₹99 / ¥480 a month',['Everything in Free','Full care routines','Weekly diet chart: Indian veg or non-veg + Japanese','Full yoga and stretch library','Monthly PDF report in English or Japanese']],
  ['Platinum','₹299 / ¥1,480 a month',['Everything in Gold','Personal 4-week plans from your logs']],
  ['Diamond','₹999 / ¥4,800 a month',['Everything in Platinum','Chat with a yoga teacher or nutritionist']]];
@@ -613,12 +619,13 @@ function mountCycle(){if(!$('#cyFlow'))return;const e=entries[today()]||{};chips
  $('#cyCramps').addEventListener('change',()=>saveEntry(today(),{cramps:picked('cyCramps')[0]||null}))}
 $('#careDetail').addEventListener('click',async e=>{const c=e.target.closest('[data-cal]');if(c&&!c.disabled){const d=c.dataset.cal,on=!(entries[d]||{}).period;await saveEntry(d,on?{period:true}:{period:false,flow:null});return}
  const nv=e.target.closest('[data-calnav]');if(nv){const k=+nv.dataset.calnav,t=today().slice(0,7);if(!k)calMonth=t;else{const [y,m]=(calMonth||t).split('-').map(Number),d=new Date(y,m-1+k,1);calMonth=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;if(calMonth>t)calMonth=t}renderCareDetail()}});
-function renderCareDetail(){const a=DATA.care.find(x=>x.k===careKey);if(!a)return;const t=Lx(a),en=a.en,st=careStatus(a.k),done=new Set(((entries[today()]||{}).care||{})[a.k]||[]);
+function renderCareDetail(){const a=DATA.care.find(x=>x.k===careKey);if(!a)return;let t=Lx(a),en=a.en,st=careStatus(a.k),done=new Set(((entries[today()]||{}).care||{})[a.k]||[]);
  const wd=st.days.map((d,i)=>`<div><i class="${st.lvl[i]>=2?'ok':st.lvl[i]>=1?'mid':''}"></i>${new Date(d+'T12:00:00').toLocaleDateString(LOC(),{weekday:'narrow'})}</div>`).join('');
  const foods=dishList(a.good).slice(0,8),src=(en.src||[]);
+ if(['Vegetarian','Jain'].includes(profile.diet)&&t.routine)t={...t,routine:t.routine.map(r=>r.replace(/, eggs\b|\beggs, /g,'').replace(/、卵|卵、/g,''))};
  $('#careDetail').innerHTML=`<div class="chero" style="--tint:${a.tint};--col:${a.col}"><h2 data-notr>${esc(t.t)}</h2><p class="sub" data-notr>${esc(t.s)}</p><p class="st">${esc(st.text)}</p>${a.k==='cycle'?'':`<div class="week" style="--col:${a.col}">${wd}</div>`}</div>
  ${a.k==='cycle'?cycleHtml():''}
- ${t.emergency?`<div class="emer"><h3>${T('Get urgent help now if you have back pain and:')}</h3><ul data-notr>${t.emergency.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${T(inJP()?'In Japan call 119, or #7119 for advice where available.':region()==='india'?'Call your local emergency number (112 in India).':'Call your local emergency number.')}</p></div>`:''}
+ ${t.emergency?`<div class="emer"><h3>${T('Get urgent help now if you have back pain and:')}</h3><ul data-notr>${t.emergency.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${T(inJP()?'In Japan call 119, or #7119 for advice where available.':region()==='india'?'Call 112 (emergency number in India).':'Call your local emergency number.')}</p></div>`:''}
  <div class="card"><div class="head"><h3>${T("Today's routine")}</h3><span class="sub">${done.size}/${t.routine.length}</span></div><div class="check" id="crList" data-notr>${t.routine.map((r,i)=>`<label><input type="checkbox" data-i="${i}" ${done.has(i)?'checked':''}><span>${esc(r)}</span></label>`).join('')}</div></div>
  ${t.stretch?`<div class="card learn"><div class="head"><h3>${T('Gentle stretches')}</h3></div><ul data-notr>${t.stretch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sub" style="margin-top:8px">${T('Stop if pain gets worse. Ask a physiotherapist for exercises made for you.')}</p></div>`:''}
  ${foods.length?`<div class="card"><div class="head"><h3>${T('Foods that help')}</h3><button class="link" type="button" data-tab="food">${T('All dishes ›')}</button></div><div class="minidish">${foods.map(d=>`<button type="button" data-dish="${d.id}">${dishArt(d)}<span data-notr>${esc(Lx(d).n)}</span></button>`).join('')}</div></div>`:''}

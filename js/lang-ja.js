@@ -21,7 +21,7 @@ window.BC_JA={
 'Today':'今日','Log':'記録','Skin':'肌','Insights':'分析','Me':'マイページ','Menu':'メニュー','Main':'メイン','Loading':'読み込み中',
 /* today */
 "today's care":'今日のケア','Water':'水分','Remove a glass':'1杯減らす','+ Glass':'+1杯','Skincare':'スキンケア','Morning':'朝','Night':'夜','Sleep':'睡眠',
-'phone away':'スマホを置く','in bed':'就寝','wake up':'起床','Last night I slept':'昨夜の睡眠時間','Under 5h':'5時間未満','5–6h':'5〜6時間','6–7h':'6〜7時間','7–8h':'7〜8時間','8h+':'8時間以上',
+'phone away':'スマホを置く','in bed':'就寝','wake up':'起床','Last night I slept':'昨夜の睡眠時間','My last sleep':'前回の睡眠時間','Under 5h':'5時間未満','5–6h':'5〜6時間','6–7h':'6〜7時間','7–8h':'7〜8時間','8h+':'8時間以上',
 'For you today':'今日のおすすめ','Check-in':'体調記録','Done':'完了','Not yet':'まだ',
 'Log how you feel today':'今日の体調を記録しましょう','takes 1 minute':'1分で終わります','Open log':'記録する','Night skincare':'夜のスキンケア','Morning skincare':'朝のスキンケア','Show':'見る',
 'You are on track':'順調です','All done for now':'今はここまでOK','Great care today. Rest well.':'今日もよくケアできました。ゆっくり休んでね。',
@@ -79,7 +79,7 @@ window.BC_JA={
 'normal toilet':'お通じ普通','fermented food':'発酵食品','veg a day':'野菜/日','No days logged yet.':'まだ記録がありません。','Copied':'コピーしました','Copy is not allowed here':'ここではコピーできません','No data yet':'まだデータがありません',
 'Your chart appears after 2 days':'2日分記録するとグラフが表示されます',
 /* me */
-'About me':'わたしについて','Body weight (kg)':'体重（kg）','Diet':'食事','Breastfeeding now?':'現在授乳中ですか？','Nothing new this week yet. Check in on a few days in a row to see patterns.':'今週はまだ傾向がありません。数日続けてチェックインすると表示されます。','Buttermilk (chaas)':'バターミルク（チャース）','None of these':'当てはまらない','Pregnant or a new mother?':'妊娠中・産後ですか？','Optional. Leave “None of these” if it doesn’t apply.':'当てはまらない場合はそのままでOKです。','Pregnant':'妊娠中','New mother (baby under 1)':'産後（赤ちゃんが1歳未満）','Breastfeeding':'授乳中','Yes':'はい','No':'いいえ','I want to improve':'改善したいこと',
+'About me':'わたしについて','Body weight (kg)':'体重（kg）','Diet':'食事','Breastfeeding now?':'現在授乳中ですか？','Nothing new this week yet. Check in on a few days in a row to see patterns.':'今週はまだ傾向がありません。数日続けてチェックインすると表示されます。','Buttermilk (chaas)':'バターミルク（チャース）','One today: natto, miso soup or plain yogurt.':'今日はひとつ：納豆、みそ汁、無糖ヨーグルト。','Five servings of vegetables and fruit. Seaweed, mushrooms and beans count.':'野菜と果物を5皿分。海藻、きのこ、豆類もOK。','One today: curd (dahi), buttermilk (chaas), idli or dosa.':'今日はひとつ：カード（ダヒ）、チャース、イドゥリやドーサ。','Five servings of vegetables and fruit. Dal, sprouts and salad count.':'野菜と果物を5皿分。ダール、もやし豆、サラダもOK。','Plan waitlist:':'プランの順番待ち：','if you join, we save your email and the plans you chose, and email you only about those plans. Leave the list any time on the Plans page.':'登録すると、メールアドレスと選んだプランを保存し、そのプランについてのみメールでお知らせします。プランのページでいつでも解除できます。','Show all questions':'すべての質問を表示','Skin meter numbers (only if you have one)':'肌測定器の数値（お持ちの方のみ）','A skin meter is a small device that measures moisture and oil. No meter? Skip this.':'肌測定器は水分と油分を測る小さな機器です。お持ちでなければスキップしてください。','Optional. If you have a skin meter (a small device that measures moisture and oil), add its numbers in Check in to find your skin type.':'任意です。肌測定器（水分・油分を測る小さな機器）をお持ちなら、チェックインで数値を入れると肌タイプがわかります。','None of these':'当てはまらない','Pregnant or a new mother?':'妊娠中・産後ですか？','Optional. Leave “None of these” if it doesn’t apply.':'当てはまらない場合はそのままでOKです。','Pregnant':'妊娠中','New mother (baby under 1)':'産後（赤ちゃんが1歳未満）','Breastfeeding':'授乳中','Yes':'はい','No':'いいえ','I want to improve':'改善したいこと',
 'Acne':'ニキビ','Chapped lips':'唇の荒れ','Tummy':'お腹','Tiredness':'疲れ','I wake up at':'起床時間','Save':'保存','Saved':'保存しました',
 'Vegetarian':'ベジタリアン','Eggetarian':'ベジタリアン（卵OK）','Non-veg':'ノンベジ（肉・魚OK）','Jain':'ジャイナ（根菜なし）',
 'Phone reminders':'スマホのリマインダー','Copy':'コピー','How to set them':'設定方法',
@@ -99,7 +99,7 @@ window.BC_JA={
 /* plans */
 'Plans':'プラン','Premium plans are coming soon. Everything in Free stays free.':'プレミアムプランは近日公開予定です。無料プランの機能はずっと無料です。','Free':'無料','Gold':'ゴールド','Platinum':'プラチナ','Diamond':'ダイヤモンド',
 'Coming soon':'近日公開','Current plan':'現在のプラン','Your plan':'あなたのプラン','Free forever':'ずっと無料','₹99 / ¥480 a month':'月額 ₹99 / ¥480','₹299 / ¥1,480 a month':'月額 ₹299 / ¥1,480','₹999 / ¥4,800 a month':'月額 ₹999 / ¥4,800',
-'Daily check-in, water and sleep':'毎日の体調記録・水分・睡眠','Basic skin, hair, lips and back tips':'肌・髪・唇・腰の基本ヒント','30 Indian and Japanese dishes':'インド料理と和食 30品','5 basic yoga poses':'基本のヨガポーズ 5種',
+'Daily check-in, water and sleep':'毎日の体調記録・水分・睡眠','Basic skin, hair, lips and back tips':'肌・髪・唇・腰の基本ヒント','60+ healthy home dishes':'ヘルシーな家庭料理 60品以上','5 basic yoga poses':'基本のヨガポーズ 5種',
 'Everything in Free':'無料プランのすべて','Full care routines':'充実のケアルーティン','Weekly diet chart: Indian veg or non-veg + Japanese':'週間食事表：インドのベジ／ノンベジ＋和食','Full yoga and stretch library':'ヨガ・ストレッチの全ライブラリ',
 'Monthly PDF report in English or Japanese':'月間PDFレポート（英語・日本語）','Everything in Gold':'ゴールドのすべて','Personal 4-week plans from your logs':'記録にもとづく4週間の個別プラン','Everything in Platinum':'プラチナのすべて',
 'Chat with a yoga teacher or nutritionist':'ヨガ講師・栄養士にチャットで相談','Your member ID':'会員ID','Share this ID when you pay, so we can switch on your plan.':'お支払いの際はこのIDをお知らせください。プランを有効にします。',
@@ -138,7 +138,7 @@ Object.assign(window.BC_JA,{
  'Some of your cycles were shorter than 21 or longer than 35 days. It is worth asking a doctor.':'周期が21日より短い、または35日より長いことがありました。医師に相談してみましょう。',
  'Previous month':'前の月','Next month':'次の月',
  'Period care':'生理のケア','Warmth on your tummy and iron-rich food help on period days. Log your days in Care → Period and cycle.':'生理中はお腹を温め、鉄分の多い食事を。ケア → 生理・周期で記録できます。',
- 'Call your local emergency number (112 in India).':'お住まいの地域の緊急番号に電話してください（インドは112）。',
+ 'Call 112 (emergency number in India).':'112に電話してください（インドの緊急番号）。',
  'Indian home food for skin, hair, gut and energy.':'肌・髪・腸・元気のためのインドの家庭料理。',
  'Indian and Japanese home food.':'インドと日本の家庭料理。',
  'Japanese home food. Tap “Indian” or “Both” for more.':'日本の家庭料理。「インド料理」か「両方」でさらに表示。',
