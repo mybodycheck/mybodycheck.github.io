@@ -622,3 +622,13 @@ body[data-view=log] .fab{display:none}
  body[data-view=onboard] #app>.top,body[data-view=onboard] #app>main{grid-column:1}
  body[data-view=onboard] .side{display:none}
 }
+
+/* v11.4 encouragement */
+.hello .cheer{display:block;margin-top:4px;font-size:13.5px;font-weight:600;color:var(--berry,#A63C64)}
+.cheer.pop{animation:cheerIn .5s ease-out}
+@keyframes cheerIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.chip,.btn,.drop,.t3 button{transition:transform .12s ease}
+.chip:active,.btn:active,.drop:active{transform:scale(.95)}
+.chip[aria-pressed=true]{animation:chipPop .25s ease-out}
+@keyframes chipPop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.cheer.pop,.chip[aria-pressed=true]{animation:none}.chip:active,.btn:active,.drop:active{transform:none}}
