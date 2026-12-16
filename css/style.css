@@ -646,3 +646,4 @@ body.pub .pubfoot a{color:inherit}
  body.pub #v-privacy,body.pub #v-about{max-width:760px;margin:30px auto}
 }
 body.pub #delAcc,body.pub #delMsg{display:none}
+.homelink{cursor:pointer;color:inherit}.side .homelink{color:var(--berry,#A63C64)}.homelink:hover{opacity:.85}
