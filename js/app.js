@@ -44,7 +44,9 @@ const region=()=>profile.region||(TZ==='Asia/Tokyo'?'japan':TZ==='Asia/Kolkata'|
 const inJP=()=>region()==='japan';
 /* English outside Japan: drop Japanese words in brackets and Japan-only prices */
 function loc(x){if(typeof x!=='string')return x;const J=inJP();
- x=x.replace(/₹([\d,]+) \/ ¥([\d,]+)/g,(m,a,b)=>J?'¥'+b:'₹'+a);if(J||LANG==='ja')return x;
+ x=x.replace(/₹([\d,]+) \/ ¥([\d,]+)/g,(m,a,b)=>J?'¥'+b:'₹'+a);if(LANG==='ja')return x;
+ /* v11.5: English never shows Japanese script, in any country */
+ x=x.replace(/\s*[（(][^)）]*[\u3040-\u30ff\u4e00-\u9fff][^)）]*[)）]/g,'').replace(/,? ?[\u3040-\u30ff\u4e00-\u9fff]+$/,', see a gastroenterologist');if(J)return x;
  if(region()==='other')x=x.replace(/curd \(plain yogurt\)/g,'plain yogurt').replace(/curd \(dahi\)/g,'plain yogurt (dahi)').replace(/\bcurd\b(?! rice)/g,'plain yogurt').replace(/\bCurd,/g,'Plain yogurt,');
  return x.replace(/\s*[（(][^)）]*[\u3040-\u30ff\u4e00-\u9fff][^)）]*[)）]/g,'').replace(/,? ?[\u3040-\u30ff\u4e00-\u9fff]+$/,', see a gastroenterologist').replace(/Indian and Japanese dishes/g,'Indian home dishes').replace(/ \+ Japanese/g,'')}
 let auth=null,db=null,uid=null,user=null,unsub=null,first=false,guest=false,triedAnon=false;
@@ -545,7 +547,7 @@ function openDish(id){const d=dishById(id);if(!d)return;const t=Lx(d),ate=((entr
  openSheet(`${dishArt(d)}<div data-notr><h2 id="sheetTitle">${esc(t.n)}</h2><div class="tags">${dietTag(d)}${goodTags(d)}</div><p style="margin-top:10px">${esc(t.d)}</p></div>
  <p class="q">${T('Main ingredients')}</p><p class="sub" data-notr>${esc(t.ing)}</p>
  ${portion(d.id)?`<p class="q">${T('How much')}</p><p class="sub" data-notr>${esc(portion(d.id))}</p>`:''}
- ${inJP()&&t.buy?`<p class="q">${T('Where to buy in Japan')}</p><p class="sub" data-notr>${esc(t.buy)}</p>`:''}
+ ${inJP()&&t.buy?`<p class="q">${T('Where to buy in Japan')}</p><p class="sub" data-notr>${esc(loc(t.buy))}</p>`:''}
  <button class="btn" type="button" data-ate="${d.id}">${ate?T('Eaten today ✓'):T('I ate this today')}</button>
  <p class="note center" style="margin-top:12px">${T('Home food ideas for everyday balance, not a diet or treatment.')}</p>`)}
 
@@ -644,7 +646,7 @@ function renderCareDetail(){const a=DATA.care.find(x=>x.k===careKey);if(!a)retur
  ${t.stretch?`<div class="card learn"><div class="head"><h3>${T('Gentle stretches')}</h3></div><ul data-notr>${t.stretch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sub" style="margin-top:8px">${T('Stop if pain gets worse. Ask a physiotherapist for exercises made for you.')}</p></div>`:''}
  ${foods.length?`<div class="card"><div class="head"><h3>${T('Foods that help')}</h3><button class="link" type="button" data-tab="food">${T('All dishes ›')}</button></div><div class="minidish">${foods.map(d=>`<button type="button" data-dish="${d.id}">${dishArt(d)}<span data-notr>${esc(Lx(d).n)}</span></button>`).join('')}</div></div>`:''}
  <div class="card learn"><div class="head"><h3>${T('1-minute read')}</h3></div><p data-notr style="font-size:14.5px">${esc(t.learn)}</p></div>
- <div class="doc"><h3>${T('See a doctor if')}</h3><ul data-notr>${t.doctor.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sub" style="margin-top:8px;color:#8A2540" data-notr>${esc(T('Where to go:'))} ${esc(t.where)}</p>${src.length?`<div class="srcs">${T('Sources:')} ${src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>`:''}</div>
+ <div class="doc"><h3>${T('See a doctor if')}</h3><ul data-notr>${t.doctor.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sub" style="margin-top:8px;color:#8A2540" data-notr>${esc(T('Where to go:'))} ${esc(loc(t.where))}</p>${src.length?`<div class="srcs">${T('Sources:')} ${src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>`:''}</div>
  ${a.k==='skin'?`<button class="card linkcard" type="button" data-tab="skin"><span><b>${T('Skin type, photos and products')}</b></span><span class="chev">›</span></button>`:''}
  <p class="note center">${T('General wellness tips, not medical advice.')}</p>`;mountCycle()}
 $('#careGrid').addEventListener('click',e=>{const b=e.target.closest('[data-care]');if(!b)return;careKey=b.dataset.care;go('caredetail')});
@@ -764,7 +766,7 @@ $('#next').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
 let wlcShown=false,deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 function maybeWelcome(){if(wlcShown||!profile.onboarded||profile.welcomed||$('#app').hidden||view==='privacy'||view==='about')return;setTimeout(()=>{if(!profile.welcomed&&$('#sheetWrap').hidden)openWelcome()},900)}
-const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent),standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent),isAndroid=()=>/Android/i.test(navigator.userAgent),standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...profile,welcomed:today()};localSave();put('profile',profile)}
  const nm=(user&&user.displayName||profile.name||'').split(' ')[0],dots=`<div class="wdots" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
  const L=t3Tasks();let h;
@@ -777,11 +779,12 @@ function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...pro
   <p class="sub">${T('Had a glass of water today? Tap to log it. That is all it takes.')}</p>
   <button class="wbig${did?' done':''}" type="button" id="wWater" ${did?'disabled':''}>${did?T('✓ Logged. Nice start!'):T('+ 1 glass of water')}</button>
   <button class="btn" type="button" data-w="3">${T(did?'Next':'Skip for now')}</button>`}
- else{const canInstall=!!deferredInstall&&!standalone();
+ else{const mob=isIOS()||isAndroid(),canInstall=mob&&!!deferredInstall&&!standalone();
   h=`${dots}<div class="wart">📲</div><h2 id="sheetTitle">${T('See you tomorrow')}</h2>
-  <p class="sub">${T('Put My Body Check on your home screen so it opens like an app, one tap a day.')}</p>
+  <p class="sub">${T(mob?'Put My Body Check on your home screen so it opens like an app, one tap a day.':'Keep My Body Check one click away, so checking in takes a few seconds a day.')}</p>
   ${standalone()?`<p class="note">${T('Already on your home screen. Great!')}</p>`:canInstall?`<button class="btn soft" type="button" id="wInstall">${T('Add to home screen')}</button>`:
-   `<div class="howto"><p><b>${T(isIOS()?'iPhone (Safari)':'Android (Chrome)')}</b></p><p>${T(isIOS()?'Tap the Share button, then “Add to Home Screen”.':'Tap ⋮ at the top right, then “Add to Home screen” or “Install app”.')}</p></div>`}
+   !mob?`<div class="howto"><p><b>${T('On this computer')}</b></p><p>${T('Press Ctrl+D (⌘+D on a Mac) to bookmark this page.')}</p><p><b>${T('On your phone')}</b></p><p>${T('Open the same link and add it to your home screen. It is just a shortcut, nothing to download.')}</p></div>`:
+   `<div class="howto"><p><b>${T(isIOS()?'iPhone (Safari)':'Android (Chrome)')}</b></p><p>${T(isIOS()?'Tap the Share button (the square with an arrow), then “Add to Home Screen”.':'Tap ⋮ at the top right, then “Add to Home screen”.')}</p><p class="note">${T('It is just a shortcut, nothing to download.')}</p></div>`}
   <button class="btn" type="button" data-w="done">${T('Start my day')}</button>`}
  openSheet(h,()=>{$('#sheetBody').classList.add('welcome');
   const ww=$('#wWater');ww&&ww.addEventListener('click',()=>{addWater(1);burst(ww);openWelcome(2)});
