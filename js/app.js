@@ -67,7 +67,7 @@ function burst(anchor){if(calm()||!anchor||anchor.offsetParent===null)return;con
  document.body.appendChild(b);setTimeout(()=>b.remove(),1100)}
 
 /* ---------- screens ---------- */
-function chrome(on){$('.tabbar').hidden=!on;$('#top').hidden=!on;$('.side').hidden=!on;$('#fab').hidden=!on}
+function chrome(on){$('.tabbar').hidden=!on;$('#top').hidden=!on;$('.side').hidden=!on;$('#fab').hidden=!on;document.body.classList.toggle('pub',!on)}
 function screen(name){chrome(true);$('#boot').hidden=name!=='boot';$('#auth').hidden=name!=='auth';$('#app').hidden=name!=='app'}
 let view='today';
 let ringAnim=true;
@@ -82,7 +82,7 @@ $('#sidenav').innerHTML=$('.tabbar').innerHTML;
 $('#sideMe').addEventListener('click',()=>go('me'));
 $('#avatarBtn').addEventListener('click',()=>go('me'));
 let backTo='me';
-document.addEventListener('click',e=>{const p=e.target.closest('[data-go=privacy],[data-go=about]');if(p){if(!$('#auth').hidden){backTo='auth';screen('app');chrome(false)}else backTo=view;go(p.dataset.go);return}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-go=privacy],[data-go=about]');if(p){if(!$('#auth').hidden){backTo='auth';screen('app');chrome(false)}else if(view!=='privacy'&&view!=='about')backTo=view;go(p.dataset.go);scrollTo(0,0);return}
  if(e.target.closest('[data-back]')){if(backTo==='auth'&&!user&&!guest){screen('auth')}else go(view==='admin'?'me':backTo)}});
 addEventListener('scroll',()=>$('#top').classList.toggle('scrolled',scrollY>4),{passive:true});
 
