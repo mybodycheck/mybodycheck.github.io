@@ -818,4 +818,8 @@ else{
   if(guest){if($('#app').hidden)enterApp();if(!triedAnon){triedAnon=true;auth.signInAnonymously().catch(()=>{})}return}
   if(location.hash==='#privacy'){enterApp();return}
   screen('auth')})}
+
+/* v11.8 logo goes home */
+$('#sideHome').addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('[data-tab=today]');t&&t.click();scrollTo(0,0)});
+$$('[data-home]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const b=a.closest('section').querySelector('[data-back]');b&&b.click();scrollTo(0,0)}));
 }
