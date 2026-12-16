@@ -107,9 +107,9 @@ chips('ferm',['Curd (dahi)','Buttermilk (chaas)','Idli or dosa','Yogurt','Natto'
 /* gender: period features only for women, or for anyone who picks "Periods" themselves. Men never see them. */
 const SEXES=['Woman','Man','Prefer not to say'];
 const isMan=()=>profile.sex==='Man';
-const periodOn=()=>!isMan()&&(profile.sex==='Woman'||(profile.concerns||[]).includes('Periods'));
+const periodOn=()=>profile.sex==='Woman'||(!profile.sex&&(profile.concerns||[]).includes('Periods'));
 function applySex(pre,user){const sx=picked(pre?'obSex':'sex')[0],man=sx==='Man';
- const pc=$(`#${pre?'obConcerns':'concerns'} .chip[data-val="Periods"]`);if(pc){pc.hidden=man;if(man)pc.setAttribute('aria-pressed','false')}
+ const pc=$(`#${pre?'obConcerns':'concerns'} .chip[data-val="Periods"]`);if(pc){pc.hidden=sx!=='Woman';if(sx!=='Woman')pc.setAttribute('aria-pressed','false')}
  const fr=$(pre?'#obFeedRow':'#feedRow');if(fr)fr.hidden=sx!=='Woman';if(fr&&sx!=='Woman'){$$(`#${pre?'obFeed':'feed'} .chip`).forEach(c=>c.setAttribute('aria-pressed','false'));fixNone(pre?'obFeed':'feed')}
  if(user&&pre&&sx==='Woman'&&pc&&!pc.dataset.auto){pc.dataset.auto='1';pc.setAttribute('aria-pressed','true')}}
 /* old "Body ache" choice is now part of "Back or body pain" */
@@ -134,6 +134,9 @@ function fixConcerns(){const c=profile.concerns;if(c&&c.includes('Body ache'))pr
 const REGIONS=[['japan','Japan'],['india','India'],['other','Other country']];
 const DIETS=['Vegetarian','Eggetarian','Non-veg','Jain'],CONCERNS=['Acne','Dry skin','Hair fall','Chapped lips',['Back pain','Back or body pain'],'Teeth','Tummy','Tiredness','Manage weight','Periods'],WAKES=['5:30','6:00','6:30','7:00','7:30','8:00','9:00','10:00','11:00','12:00',['other','Night shift / other time']];
 chips('feed',['None of these',...STAGES]);chips('sex',SEXES,2);chips('diet',DIETS,2);chips('cuisine',['Indian','Japanese','Both'],2);chips('region',REGIONS,2);chips('concerns',CONCERNS);chips('slept',['Under 5h','5–6h','6–7h','7–8h','8h+'],1);
+const EXS=['None','Walk','Yoga','Gym'];chips('obEx',EXS,1);chips('ex',EXS,1);chips('obExWhen',['After waking up','Before dinner'],2);chips('exWhen',['After waking up','Before dinner'],2);
+const exRow=pre=>{const v=picked(pre?'obEx':'ex')[0];$(pre?'#obExWhenRow':'#exWhenRow').hidden=!v||v==='None';if(v&&v!=='None'&&!picked(pre?'obExWhen':'exWhen')[0])setPicked(pre?'obExWhen':'exWhen',['After waking up'])};
+$('#obEx').addEventListener('click',()=>setTimeout(()=>exRow(1),0));$('#ex').addEventListener('click',()=>setTimeout(()=>exRow(0),0));
 chips('obDiet',DIETS,2);chips('obSex',SEXES,2);chips('obCuisine',['Indian','Japanese','Both'],2);chips('obRegion',REGIONS,2);chips('obConcerns',CONCERNS);chips('obFeed',['None of these',...STAGES]);
 /* v9.7: Pregnant can't be ticked together with New mother / Breastfeeding */
 const fixNone=id=>{const any=$$(`#${id} .chip`).some(o=>o.dataset.val!=='None of these'&&o.getAttribute('aria-pressed')==='true');$(`#${id} .chip[data-val="None of these"]`).setAttribute('aria-pressed',String(!any))};
@@ -159,15 +162,25 @@ const wantWeight=()=>(profile.concerns||[]).includes('Manage weight');
 /* water: 5 slots across the first 15 waking hours */
 const SLOTS=[[0,180],[180,360],[360,540],[540,720],[720,900]];
 function waterPlan(){const G=glasses(),per=SLOTS.map((_,i)=>Math.floor(G/5)+(i<G%5?1:0)),sw=sinceWake(),cur=SLOTS.findIndex(x=>sw>=x[0]&&sw<x[1]);let by=0;per.forEach((n,i)=>{if(i<=cur)by+=n});if(cur<0&&sw>=900&&sw<960)by=G;return{G,cur,by,end:cur>=0?hm(wakeMin()+SLOTS[cur][1]):null}}
-function dayPlan(){const W=wakeMin(),B=bedMin(),day=W>=240&&W<720,L=W+330;
- /* v9.6: day-time users eat dinner early: 6:30 PM (6:00 PM if managing weight), or 3 h before bed if that is earlier.
-    Late risers still get at least 4 h between lunch and dinner. Night shift stays relative to wake. */
+function dayPlan(){const W=wakeMin(),B=bedMin(),day=W>=240&&W<720,ex=profile.ex&&profile.ex!=='None'?profile.ex:null,am=ex&&(profile.exWhen||'After waking up')!=='Before dinner';
+ /* v11.3: morning exercise or an early wake-up moves breakfast later; day-time lunch is never before 12:00.
+    Dinner: 6:30 PM (6:00 PM if managing weight) or 3 h before bed, at least 4 h after lunch. Night shift stays relative to wake. */
+ const early=day&&W<390,bf=am?(ex==='Gym'?W+120:ex==='Yoga'?W+90:W+75):early?W+75:W+45;
+ const L=day?Math.max(W+330,720,bf+180):W+330;
  let dn;if(day){const Bl=B<W?B+1440:B;dn=Math.min(Bl-(wantWeight()?210:180),wantWeight()?1080:1110);dn=Math.max(dn,L+240)}else dn=B-(wantWeight()?210:180);
  let sn=day?Math.round((L+(dn<L?dn+1440:dn))/2/15)*15:W+510;
- return [{m:W,ic:'☀',t:'Wake up: 2 glasses of water'},{m:W+45,ic:'🍳',t:'Breakfast',k:'b'},{m:W+150,ic:'💧',t:'Water: 1–2 glasses'},
-  {m:L,ic:'🍛',t:'Lunch, then a 10-minute walk',k:'l'},{m:sn,ic:'🍎',t:'Snack, water and a stretch',k:'s'},{m:dn,e:dn+30,ic:'🍲',t:'Light dinner',k:'d'},
-  {m:dn+40,ic:'🚶',t:'10-minute walk after dinner'},{m:B-90,ic:'💧',t:'Last water of the day'},{m:B-30,ic:'🌙',t:'Wind down: phone away, night skincare'},{m:B,ic:'😴',t:'Bedtime'}]
-  .map(x=>({...x,m:(x.m+1440)%1440,r:(x.m-W+2880)%1440})).sort((a,b)=>a.r-b.r)}
+ const P=[{m:W,ic:'☀',t:'Wake up: 2 glasses of water'}];
+ if(am){if(ex==='Gym')P.push({m:W+15,ic:'🍌',t:'Small snack before the gym (a banana or a few nuts)'},{m:W+45,ic:'🏋',t:'Gym'});
+  else if(ex==='Yoga')P.push({m:W+20,ic:'🧘',t:'Yoga, best on an empty stomach'});
+  else P.push({m:W+20,ic:'🚶',t:'Morning walk, 20–30 minutes'})}
+ else if(early)P.push({m:W+20,ic:'🚶',t:'Short morning walk or stretch'});
+ P.push({m:bf,ic:'🍳',t:am&&ex==='Gym'?'Breakfast with protein':'Breakfast',k:'b'},{m:bf+105,ic:'💧',t:'Water: 1–2 glasses'},
+  {m:L,ic:'🍛',t:'Lunch, then a 10-minute walk',k:'l'},{m:sn,ic:'🍎',t:ex&&!am?'Snack and water':'Snack, water and a stretch',k:'s'});
+ if(ex&&!am){const em=Math.max(sn+60,dn-90);P.push({m:em,ic:ex==='Gym'?'🏋':ex==='Yoga'?'🧘':'🚶',t:ex==='Gym'?'Gym':ex==='Yoga'?'Yoga':'Evening walk, 20–30 minutes'})}
+ P.push({m:dn,e:dn+30,ic:'🍲',t:'Light dinner',k:'d'});
+ if(!(ex&&!am))P.push({m:dn+40,ic:'🚶',t:'10-minute walk after dinner'});
+ P.push({m:B-90,ic:'💧',t:'Last water of the day'},{m:B-30,ic:'🌙',t:'Wind down: phone away, night skincare'},{m:B,ic:'😴',t:'Bedtime'});
+ return P.map(x=>({...x,m:(x.m+1440)%1440,r:(x.m-W+2880)%1440})).sort((a,b)=>a.r-b.r)}
 function renderDay(){const L=dayPlan(),sw=sinceWake();let cur=-1;L.forEach((x,i)=>{if(x.r<=sw)cur=i});const nx=L[cur+1];
  $('#dayline').innerHTML=L.map((x,i)=>`<li class="${i<cur?'past':i===cur?'now':''}"><b>${hmr(x.m,x.e)}</b><span class="dic" aria-hidden="true">${x.ic}</span><span>${T(x.t)}</span></li>`).join('');
  $('#dayNext').textContent=nx?T('Next:')+' '+T(nx.t.split(':')[0].split(',')[0])+' · '+hm(nx.m):''}
@@ -330,14 +343,14 @@ const ro=new ResizeObserver(()=>drawCharts());['#mainChart','#skChart'].forEach(
 const DOC=[['blood','Blood test: vitamin D, calcium, iron (ferritin), B12, thyroid'],['ortho','Back: orthopedic clinic (整形外科) or physiotherapist'],['dr','Ask about the stomach muscle gap after pregnancy (diastasis recti)'],['derm','Skin: dermatologist (皮膚科) for cheek and jaw acne'],['dent','Teeth: dentist (歯科) check-up'],['gutdr','Gut: if toilet problems last weeks, 消化器内科'],['show','Show your history (Progress → Copy for doctor) to each doctor']];
 let alarmList=[];
 function renderMe(){$('#meName').textContent=(user&&user.displayName)||profile.name||(guest?'Guest':'You');$('#meEmail').textContent=user&&user.email?user.email:guest?'Saved in this browser only':'';
- if(document.activeElement!==$('#pW'))$('#pW').value=profile.weight||'';setPicked('feed',stage());fixNone('feed');setPicked('sex',profile.sex?[profile.sex]:[]);setPicked('diet',profile.diet?[profile.diet]:[]);setPicked('cuisine',[foodMode()]);setPicked('region',[region()]);$('#cuisineRow').hidden=!showFoodMode();setPicked('concerns',profile.concerns);applySex(false);setWake('wake');
+ if(document.activeElement!==$('#pW'))$('#pW').value=profile.weight||'';setPicked('feed',stage());fixNone('feed');setPicked('sex',profile.sex?[profile.sex]:[]);setPicked('ex',profile.ex?[profile.ex]:[]);setPicked('exWhen',[profile.exWhen||'After waking up']);exRow(0);setPicked('diet',profile.diet?[profile.diet]:[]);setPicked('cuisine',[foodMode()]);setPicked('region',[region()]);$('#cuisineRow').hidden=!showFoodMode();setPicked('concerns',profile.concerns);applySex(false);setWake('wake');
  const pl=curPlan();$('#meBadge').hidden=pl==='Free';if(pl!=='Free'){$('#meBadge').textContent=pl;$('#meBadge').style.setProperty('--pc',PLAN_C[pl])}
  const wk=(profile.wake||'6:30').split(':').map(Number),wm=wk[0]*60+wk[1];
  alarmList=dayPlan().map(x=>[hmr(x.m,x.e),x.t]);
  $('#alarms').innerHTML=alarmList.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
  $('#doc').innerHTML=DOC.filter(([k])=>k!=='dr'||newMom()).map(([k,t])=>`<label><input type="checkbox" data-k="${k}" ${checks[k]?'checked':''}><span>${esc(loc(t))}</span></label>`).join('');
  $('#toAdmin').hidden=!isAdmin();$('#logout').textContent=guest&&!user?'Log in or sign up':'Log out'}
-$('#pSave').addEventListener('click',async()=>{const w=num($('#pW').value);const sx=picked('sex')[0]||profile.sex||null;profile={...profile,sex:sx,weight:w||null,stage:(sx==='Man'||sx==='Prefer not to say')?[]:picked('feed').filter(x=>x!=='None of these'),feed:sx==='Woman'&&picked('feed').includes('Breastfeeding'),diet:picked('diet')[0]||profile.diet||null,food:picked('cuisine')[0]||foodMode(),region:picked('region')[0]||region(),concerns:picked('concerns').filter(c=>sx!=='Man'||c!=='Periods'),wake:wakeVal('wake'),lang:LANG};localSave();renderAll();toast('Saved');await put('profile',profile)});
+$('#pSave').addEventListener('click',async()=>{const w=num($('#pW').value);const sx=picked('sex')[0]||profile.sex||null;profile={...profile,sex:sx,weight:w||null,stage:(sx==='Man'||sx==='Prefer not to say')?[]:picked('feed').filter(x=>x!=='None of these'),feed:sx==='Woman'&&picked('feed').includes('Breastfeeding'),diet:picked('diet')[0]||profile.diet||null,food:picked('cuisine')[0]||foodMode(),region:picked('region')[0]||region(),concerns:picked('concerns').filter(c=>sx!=='Man'||c!=='Periods'),wake:wakeVal('wake'),ex:picked('ex')[0]||null,exWhen:picked('exWhen')[0]||'After waking up',lang:LANG};localSave();renderAll();toast('Saved');await put('profile',profile)});
 
 $('#sex').addEventListener('change',()=>applySex(false));$('#obSex').addEventListener('change',()=>applySex(true,true));
 $('#region').addEventListener('change',()=>{const r=picked('region')[0];$('#cuisineRow').hidden=!(r==='japan'||LANG==='ja')});
@@ -345,12 +358,13 @@ $('#obRegion').addEventListener('change',()=>{const r=picked('obRegion')[0];$('#
 /* ---------- onboarding (first time only) ---------- */
 let obShown=false;
 function maybeOnboard(){maybeWelcome();if(obShown||profile.onboarded||$('#app').hidden||view==='privacy'||view==='about')return;obShown=true;
- setPicked('obDiet',profile.diet?[profile.diet]:[]);setPicked('obSex',profile.sex?[profile.sex]:[]);setPicked('obCuisine',[foodMode()]);setPicked('obRegion',[region()]);$('#obCuisineRow').hidden=!showFoodMode();setPicked('obConcerns',profile.concerns||[]);applySex(true);setWake('obWake');setPicked('obFeed',stage());fixNone('obFeed');
+ setPicked('obDiet',profile.diet?[profile.diet]:[]);setPicked('obSex',profile.sex?[profile.sex]:[]);setPicked('obCuisine',profile.food?[profile.food]:[]);setPicked('obRegion',[region()]);$('#obCuisineRow').hidden=!showFoodMode();setPicked('obConcerns',profile.concerns||[]);applySex(true);setWake('obWake');setPicked('obFeed',stage());fixNone('obFeed');
  chrome(false);go('onboard')}
 $('#obStart').addEventListener('click',async()=>{const er=$('#obErr');er.textContent='';
  if(!picked('obDiet')[0]){er.textContent='Please choose what you eat.';return}
+ if(!$('#obCuisineRow').hidden&&!picked('obCuisine')[0]){er.textContent=T('Please choose which food you want to see.');return}
  if(!$('#obAgree').checked){er.textContent='Please tick the box to continue.';return}
- const osx=picked('obSex')[0]||null;profile={...profile,sex:osx,diet:picked('obDiet')[0],region:picked('obRegion')[0]||region(),food:picked('obCuisine')[0]||foodMode(),concerns:picked('obConcerns'),wake:wakeVal('obWake'),stage:picked('obFeed').filter(x=>x!=='None of these'),feed:picked('obFeed').includes('Breastfeeding'),lang:LANG,onboarded:true,agreed:today()};
+ const osx=picked('obSex')[0]||null;profile={...profile,sex:osx,diet:picked('obDiet')[0],region:picked('obRegion')[0]||region(),food:picked('obCuisine')[0]||foodMode(),concerns:picked('obConcerns'),wake:wakeVal('obWake'),ex:picked('obEx')[0]||null,exWhen:picked('obExWhen')[0]||'After waking up',stage:picked('obFeed').filter(x=>x!=='None of these'),feed:picked('obFeed').includes('Breastfeeding'),lang:LANG,onboarded:true,agreed:today()};
  if(osx==='Man'){profile.concerns=profile.concerns.filter(c=>c!=='Periods');profile.feed=null;profile.stage=[]}if(osx==='Prefer not to say'){profile.feed=null;profile.stage=[]}
  localSave();chrome(true);renderAll();go('today');setTimeout(openWelcome,450);await put('profile',profile)});
 
@@ -519,7 +533,7 @@ function renderPlate(){const d=plateDish(),el=$('#plate');if(!d){el.innerHTML='<
  const t=Lx(d),ate=((entries[today()]||{}).ate||[]).includes(d.id);
  el.innerHTML=`<div class="pl"><button type="button" class="plainbtn" data-dish="${d.id}" aria-label="${esc(t.n)}">${dishArt(d)}</button><div data-notr><h4>${esc(t.n)}</h4><p>${esc(t.d)}</p><div class="tags">${dietTag(d)}${goodTags(d)}</div>
  <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn small soft" type="button" data-dish="${d.id}">${T('See dish')}</button><button class="btn small" type="button" data-ate="${d.id}">${ate?T('Eaten today ✓'):T('I ate this')}</button></div></div></div>`}
-async function toggleAte(id){const cur=new Set((entries[today()]||{}).ate||[]);const on=!cur.has(id);on?cur.add(id):cur.delete(id);await saveEntry(today(),{ate:[...cur]});if(on)toast('Added to today')}
+async function toggleAte(id){const cur=new Set((entries[today()]||{}).ate||[]);const on=!cur.has(id);on?cur.add(id):cur.delete(id);await saveEntry(today(),{ate:[...cur]});if(on){toast('Nice choice! Added to today');burst(document.querySelector(`[data-ate="${id}"]`)||$('#dishGrid'))}}
 
 /* sheet */
 function openSheet(html,mount){$('#sheetBody').innerHTML=html;$('#sheetWrap').hidden=false;document.body.style.overflow='hidden';if(mount)mount();const x=$('#sheetWrap .sheetx');x&&x.focus()}
@@ -731,6 +745,8 @@ function streakDays(){let s=0;const t=entries[today()]||{};for(let i=t.t3?0:1;i<
   const ok=e&&(e.t3||(d<V8&&(e.energy!=null||e.acne!=null||e.back!=null||e.poop||e.water)));if(ok)s++;else break}return s}
 let t3Celebrated=null;
 function renderT3(){const L=t3Tasks(),n=L.filter(x=>x.done).length,st=streakDays(),t=entries[today()]||{};
+ {const c=$('#hiCheer');if(c){const msg=n===3?'You did it today! See you tomorrow ✨':st>=2?`🔥 ${st}-day streak. Keep it going!`:n===0?'Small steps count. Start with a glass of water 💧':`Good going! ${3-n} more for today 🌿`;
+  const tx=T(msg);if(c.textContent!==tx){c.textContent=tx;if(!calm()){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}}}}
  $('#next').innerHTML=`<div class="t3head"><h3>${T("Today's 3")}</h3><span class="streakpill${st?'':' zero'}" title="${T('Days in a row')}">🔥 ${st?T(st===1?'1 day':st+' days'):T('Start a streak')}</span></div>
  <ul class="t3list">${L.map(x=>`<li class="${x.done?'done':''}"><span class="t3ic" aria-hidden="true">${x.done?'✓':x.ic}</span><div class="t3txt"><b>${T(x.t)}</b><small>${T(x.done?'Done':x.s)}</small></div>${x.done?'':`<button type="button" data-act="${x.act}">${T(x.go)}</button>`}</li>`).join('')}</ul>
  <p class="t3foot">${n===3?T(st>1?`All done. ${st} days in a row!`:'All done. See you tomorrow!'):T(`${n} of 3 done · finish all 3 to keep your streak`)}</p>`;
