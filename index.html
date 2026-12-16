@@ -21,7 +21,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=11.1">
+<link rel="stylesheet" href="css/style.css?v=11.4">
 </head>
 <body>
 <div class="shell">
@@ -77,7 +77,7 @@
   <button class="sideme" type="button" id="sideMe"><span class="avatar" id="sideAv"></span><span><b id="sideName">You</b><small id="sideEmail"></small></span></button>
  </aside>
  <header class="top" id="top">
-  <div class="hello"><b id="hiName">Hello</b><span id="hiDate"></span></div>
+  <div class="hello"><b id="hiName">Hello</b><span id="hiDate"></span><span id="hiCheer" class="cheer" aria-live="polite"></span></div>
   <button class="avatar" type="button" id="avatarBtn" aria-label="Me"></button>
  </header>
 
@@ -153,6 +153,7 @@
    <p class="q">What do you want to care for?</p><div class="chips" id="obConcerns"></div>
    <p class="q">When do you wake up?</p><div class="seg two wakemode" id="obWakeMode" role="group" aria-label="Work pattern"><button type="button" data-mode="day">Day time</button><button type="button" data-mode="night">Night shift</button></div>
    <div class="wakestep" id="obWake" role="group" aria-label="Wake-up time"><button type="button" data-d="-30" aria-label="30 minutes earlier">−</button><output aria-live="polite">6:30</output><button type="button" data-d="30" aria-label="30 minutes later">+</button></div><p class="wakehint" id="obWakeHint"></p>
+   <p class="q">Do you exercise? <span class="opt">Optional. Your day plan fits around it.</span></p><div class="chips" id="obEx" style="--c:var(--gut)"></div><div id="obExWhenRow" hidden><p class="q" style="margin-top:10px">When?</p><div class="chips" id="obExWhen" style="--c:var(--gut)"></div></div>
    <div id="obFeedRow"><p class="q">Pregnant or a new mother? <span class="opt">Optional. Leave “None of these” if it doesn’t apply.</span></p><div class="chips" id="obFeed"></div></div>
    <label class="agree"><input type="checkbox" id="obAgree"><span>I understand this app gives general wellness tips, not medical advice, and I will see a doctor for medical problems.</span></label>
    <p class="err" id="obErr" role="alert"></p>
@@ -262,6 +263,7 @@
     <p class="q" style="margin:4px 0 0">I want to improve</p><div class="chips" id="concerns"></div>
     <p class="q" style="margin:4px 0 0">I wake up at</p><div class="seg two wakemode" id="wakeMode" role="group" aria-label="Work pattern"><button type="button" data-mode="day">Day time</button><button type="button" data-mode="night">Night shift</button></div>
    <div class="wakestep" id="wake" role="group" aria-label="Wake-up time"><button type="button" data-d="-30" aria-label="30 minutes earlier">−</button><output aria-live="polite">6:30</output><button type="button" data-d="30" aria-label="30 minutes later">+</button></div><p class="wakehint" id="wakeHint"></p>
+   <p class="q">Do you exercise? <span class="opt">Optional. Your day plan fits around it.</span></p><div class="chips" id="ex" style="--c:var(--gut)"></div><div id="exWhenRow" hidden><p class="q" style="margin-top:10px">When?</p><div class="chips" id="exWhen" style="--c:var(--gut)"></div></div>
     <button class="btn" type="button" id="pSave" style="margin-top:6px">Save</button>
    </div>
   </div>
@@ -396,9 +398,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 
-<script src="js/config.js?v=11.1"></script>
-<script src="js/lang-ja.js?v=11.1"></script>
-<script src="js/data.js?v=11.1"></script>
-<script src="js/app.js?v=11.1"></script>
+<script src="js/config.js?v=11.4"></script>
+<script src="js/lang-ja.js?v=11.4"></script>
+<script src="js/data.js?v=11.4"></script>
+<script src="js/app.js?v=11.4"></script>
 </body>
 </html>
