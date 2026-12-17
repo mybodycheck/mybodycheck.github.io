@@ -647,3 +647,13 @@ body.pub .pubfoot a{color:inherit}
 }
 body.pub #delAcc,body.pub #delMsg{display:none}
 .homelink{cursor:pointer;color:inherit}.side .homelink{color:var(--berry,#A63C64)}.homelink:hover{opacity:.85}
+
+/* v12 stronger guest sign-up nudge after 2 days */
+.guestbar .gbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.guestbar.strong{background:linear-gradient(135deg,#A33E63,#C45A80);color:#fff;padding:20px 22px;border-radius:22px;box-shadow:0 14px 34px rgba(120,40,70,.22);animation:cheerIn .5s ease-out}
+.guestbar.strong p{display:grid;gap:4px}
+.guestbar.strong p b{font-size:17px}
+.guestbar.strong p span{font-size:14px;opacity:.92}
+.guestbar.strong #guestSignup{background:#fff;color:#A33E63;font-weight:700}
+.guestbar.strong #guestLater{color:#fff;opacity:.85}
+.guestbar.strong{display:flex;flex-direction:column;align-items:stretch;gap:14px}.guestbar.strong .gbtns{justify-content:flex-start}
