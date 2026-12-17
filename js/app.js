@@ -384,14 +384,14 @@ function renderPlans(){const cur=curPlan();
 const okEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function openNotify(plan){const on=profile.waitlist||[],em=profile.wlEmail||(user&&user.email)||'';
  openSheet(`<h2 id="sheetTitle">${T('Get one email when it launches')}</h2><p class="sub">${T('Paid plans are not open yet. Join the list and we will email you once when they start.')}</p>
- <p class="q">${T('Which plans interest you?')}</p><div class="chips" id="wlPlans" style="--c:var(--berry)"></div>
+ <p class="q">${T('Which plan interests you?')}</p><div class="chips" id="wlPlans" style="--c:var(--berry)"></div>
  <label class="field" style="margin-top:14px">${T('Email')}<input type="email" id="wlEmail" autocomplete="email" inputmode="email" value="${esc(em)}"></label>
  <label class="agree"><input type="checkbox" id="wlOk"><span>${T('Email me about these plans. I can leave the list any time.')}</span></label>
  <p class="err" id="wlErr" role="alert"></p>
  <button class="btn" type="button" id="wlSave">${T('Join the list')}</button>
  ${on.length?`<div class="center"><button class="link" type="button" id="wlLeave">${T('Leave the list')}</button></div>`:''}
  <p class="note center" style="margin-top:12px">${T('No payment now. We only use your email for this.')}</p>`,()=>{
-  chips('wlPlans',['Gold','Platinum','Diamond']);['#wlOk','#wlEmail','#wlPlans'].forEach(q=>$(q).addEventListener(q==='#wlEmail'?'input':'change',()=>{$('#wlErr').textContent=''}));setPicked('wlPlans',[...new Set([...on,plan])]);
+  chips('wlPlans',['Gold','Platinum','Diamond'],2);['#wlOk','#wlEmail','#wlPlans'].forEach(q=>$(q).addEventListener(q==='#wlEmail'?'input':'change',()=>{$('#wlErr').textContent=''}));setPicked('wlPlans',[plan]);
   $('#wlSave').addEventListener('click',async()=>{const er=$('#wlErr'),e=$('#wlEmail').value.trim(),pl=picked('wlPlans');er.textContent='';
    if(!pl.length){er.textContent=T('Choose at least one plan.');return}
    if(!okEmail(e)){er.textContent=T('Please enter a valid email.');return}
