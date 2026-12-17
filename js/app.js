@@ -112,8 +112,7 @@ const isMan=()=>profile.sex==='Man';
 const periodOn=()=>profile.sex==='Woman'||(!profile.sex&&(profile.concerns||[]).includes('Periods'));
 function applySex(pre,user){const sx=picked(pre?'obSex':'sex')[0],man=sx==='Man';
  const pc=$(`#${pre?'obConcerns':'concerns'} .chip[data-val="Periods"]`);if(pc){pc.hidden=sx!=='Woman';if(sx!=='Woman')pc.setAttribute('aria-pressed','false')}
- const fr=$(pre?'#obFeedRow':'#feedRow');if(fr)fr.hidden=sx!=='Woman';if(fr&&sx!=='Woman'){$$(`#${pre?'obFeed':'feed'} .chip`).forEach(c=>c.setAttribute('aria-pressed','false'));fixNone(pre?'obFeed':'feed')}
- if(user&&pre&&sx==='Woman'&&pc&&!pc.dataset.auto){pc.dataset.auto='1';pc.setAttribute('aria-pressed','true')}}
+ const fr=$(pre?'#obFeedRow':'#feedRow');if(fr)fr.hidden=sx!=='Woman';if(fr&&sx!=='Woman'){$$(`#${pre?'obFeed':'feed'} .chip`).forEach(c=>c.setAttribute('aria-pressed','false'));fixNone(pre?'obFeed':'feed')}}
 /* old "Body ache" choice is now part of "Back or body pain" */
 /* wake-up stepper: [-] 8:00 [+], 30-minute steps, hold to go faster */
 const toMin=w=>{const [a,b]=String(w||'6:30').split(':').map(Number);return(((a||0)*60+(b||0))%1440+1440)%1440};
@@ -372,7 +371,7 @@ $('#obStart').addEventListener('click',async()=>{const er=$('#obErr');er.textCon
 
 /* ---------- plans ---------- */
 const PLAN_C={Free:'#75626C',Gold:'#B07A12',Platinum:'#5B6B7D',Diamond:'#2A86AE'};
-const PLANS=[['Free','Free forever',['Daily check-in, water and sleep','Basic skin, hair, lips and back tips','60+ healthy home dishes','5 basic yoga poses']],
+const PLANS=[['Free','Free forever',['Daily check-in, water and sleep','Basic skin, hair, lips and back tips','Healthy home dishes for your food','Gentle stretches for back care']],
  ['Gold','₹99 / ¥480 a month',['Everything in Free','Full care routines','Weekly diet chart: Indian veg or non-veg + Japanese','Full yoga and stretch library','Monthly PDF report in English or Japanese']],
  ['Platinum','₹299 / ¥1,480 a month',['Everything in Gold','Personal 4-week plans from your logs']],
  ['Diamond','₹999 / ¥4,800 a month',['Everything in Platinum','Chat with a yoga teacher or nutritionist']]];
@@ -783,7 +782,7 @@ function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...pro
   h=`${dots}<div class="wart">📲</div><h2 id="sheetTitle">${T('See you tomorrow')}</h2>
   <p class="sub">${T(mob?'Put My Body Check on your home screen so it opens like an app, one tap a day.':'Keep My Body Check one click away, so checking in takes a few seconds a day.')}</p>
   ${standalone()?`<p class="note">${T('Already on your home screen. Great!')}</p>`:canInstall?`<button class="btn soft" type="button" id="wInstall">${T('Add to home screen')}</button>`:
-   !mob?`<div class="howto"><p><b>${T('On this computer')}</b></p><p>${T('Press Ctrl+D (⌘+D on a Mac) to bookmark this page.')}</p><p><b>${T('On your phone')}</b></p><p>${T('Open the same link and add it to your home screen. It is just a shortcut, nothing to download.')}</p></div>`:
+   !mob?`<div class="howto"><p><b>${T('On this computer')}</b></p><p>${T(/Mac/i.test(navigator.platform||navigator.userAgent)?'Press ⌘+D to bookmark this page.':'Press Ctrl+D to bookmark this page.')}</p><p><b>${T('On your phone')}</b></p><p>${T('Open the same link and add it to your home screen. It is just a shortcut, nothing to download.')}</p></div>`:
    `<div class="howto"><p><b>${T(isIOS()?'iPhone (Safari)':'Android (Chrome)')}</b></p><p>${T(isIOS()?'Tap the Share button (the square with an arrow), then “Add to Home Screen”.':'Tap ⋮ at the top right, then “Add to Home screen”.')}</p><p class="note">${T('It is just a shortcut, nothing to download.')}</p></div>`}
   <button class="btn" type="button" data-w="done">${T('Start my day')}</button>`}
  openSheet(h,()=>{$('#sheetBody').classList.add('welcome');
@@ -793,10 +792,10 @@ function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...pro
 $('#tryBtn').addEventListener('click',()=>{guest=true;try{localStorage.setItem('bc-guest','1')}catch(e){}enterApp();if(auth&&!triedAnon){triedAnon=true;auth.signInAnonymously().catch(()=>{})}});
 function renderGuestBar(){const g=guest&&!user,el=$('#guestBar');if(!el)return;el.hidden=!g;
  if(g){const d=Object.keys(entries).length;let later='';try{later=localStorage.getItem('bc-nudge')||''}catch(e){}
-  const strong=d>=2&&later!==today();el.classList.toggle('strong',strong);$('#guestLater').hidden=!strong;
+  const strong=d>=2&&later!==today();el.classList.toggle('strong',strong);const gl=$('#guestLater');if(gl)gl.hidden=!strong;
   if(strong){$('#guestText').innerHTML=`<b>${esc(T('You have used My Body Check on {n} days 🎉').replace('{n}',d))}</b><span>${esc(T('Save your progress with a free account. It takes 20 seconds, and your check-ins stay safe on any device.'))}</span>`;$('#guestSignup').textContent=T('Save my progress')}
   else{$('#guestText').textContent=T(d>=2?'Your progress is linked to this browser only. Create a free account to keep it safe and use it on any device.':'You are trying My Body Check. Create a free account any time to keep your progress.');$('#guestSignup').textContent=T('Create free account')}}}
-$('#guestLater').addEventListener('click',()=>{try{localStorage.setItem('bc-nudge',today())}catch(e){}renderGuestBar()});
+$('#guestLater')&&$('#guestLater').addEventListener('click',()=>{try{localStorage.setItem('bc-nudge',today())}catch(e){}renderGuestBar()});
 $('#guestSignup').addEventListener('click',()=>{setMode('signup');screen('auth');$('#tryBtn').textContent=T('Continue without an account');window.scrollTo(0,0)});
 function renderStreak(){let s=streakDays();
  const w=last7().map(x=>x.e).filter(Boolean),ci=w.filter(e=>e.energy!=null||e.acne!=null||e.back!=null||e.poop).length,wa=avg(w,e=>e.water),ate=w.reduce((n,e)=>n+((e.ate||[]).length),0);
