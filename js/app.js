@@ -792,7 +792,11 @@ function openWelcome(step=1){wlcShown=true;if(!profile.welcomed){profile={...pro
   $$('#sheetBody [data-w]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.w;if(v==='done'){closeSheet();$('#sheetBody').classList.remove('welcome');go('today');burst($('#next'))}else openWelcome(+v)}))})}
 $('#tryBtn').addEventListener('click',()=>{guest=true;try{localStorage.setItem('bc-guest','1')}catch(e){}enterApp();if(auth&&!triedAnon){triedAnon=true;auth.signInAnonymously().catch(()=>{})}});
 function renderGuestBar(){const g=guest&&!user,el=$('#guestBar');if(!el)return;el.hidden=!g;
- if(g){const d=Object.keys(entries).length;$('#guestText').textContent=T(d>=2?'Your progress is linked to this browser only. Create a free account to keep it safe and use it on any device.':'You are trying My Body Check. Create a free account any time to keep your progress.')}}
+ if(g){const d=Object.keys(entries).length;let later='';try{later=localStorage.getItem('bc-nudge')||''}catch(e){}
+  const strong=d>=2&&later!==today();el.classList.toggle('strong',strong);$('#guestLater').hidden=!strong;
+  if(strong){$('#guestText').innerHTML=`<b>${esc(T('You have used My Body Check on {n} days 🎉').replace('{n}',d))}</b><span>${esc(T('Save your progress with a free account. It takes 20 seconds, and your check-ins stay safe on any device.'))}</span>`;$('#guestSignup').textContent=T('Save my progress')}
+  else{$('#guestText').textContent=T(d>=2?'Your progress is linked to this browser only. Create a free account to keep it safe and use it on any device.':'You are trying My Body Check. Create a free account any time to keep your progress.');$('#guestSignup').textContent=T('Create free account')}}}
+$('#guestLater').addEventListener('click',()=>{try{localStorage.setItem('bc-nudge',today())}catch(e){}renderGuestBar()});
 $('#guestSignup').addEventListener('click',()=>{setMode('signup');screen('auth');$('#tryBtn').textContent=T('Continue without an account');window.scrollTo(0,0)});
 function renderStreak(){let s=streakDays();
  const w=last7().map(x=>x.e).filter(Boolean),ci=w.filter(e=>e.energy!=null||e.acne!=null||e.back!=null||e.poop).length,wa=avg(w,e=>e.water),ate=w.reduce((n,e)=>n+((e.ate||[]).length),0);
