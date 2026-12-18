@@ -386,7 +386,7 @@ function openNotify(plan){const on=profile.waitlist||[],em=profile.wlEmail||(use
  openSheet(`<h2 id="sheetTitle">${T('Get one email when it launches')}</h2><p class="sub">${T('Paid plans are not open yet. Join the list and we will email you once when they start.')}</p>
  <p class="q">${T('Which plan interests you?')}</p><div class="chips" id="wlPlans" style="--c:var(--berry)"></div>
  <label class="field" style="margin-top:14px">${T('Email')}<input type="email" id="wlEmail" autocomplete="email" inputmode="email" value="${esc(em)}"></label>
- <label class="agree"><input type="checkbox" id="wlOk"><span>${T('Email me about these plans. I can leave the list any time.')}</span></label>
+ <label class="agree"><input type="checkbox" id="wlOk"><span>${T('Email me about this plan. I can leave the list any time.')}</span></label>
  <p class="err" id="wlErr" role="alert"></p>
  <button class="btn" type="button" id="wlSave">${T('Join the list')}</button>
  ${on.length?`<div class="center"><button class="link" type="button" id="wlLeave">${T('Leave the list')}</button></div>`:''}

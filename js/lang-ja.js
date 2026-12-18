@@ -157,7 +157,7 @@ Object.assign(window.BC_JA,{
  'Get one email when it launches':'開始時にメールでお知らせ',
  'Paid plans are not open yet. Join the list and we will email you once when they start.':'有料プランはまだ始まっていません。登録すると、開始時に一度だけメールでお知らせします。',
  'Which plans interest you?':'気になるプランは？','Email':'メールアドレス',
- 'Email me about these plans. I can leave the list any time.':'これらのプランについてメールを受け取ります。いつでも登録を解除できます。',
+ 'Email me about this plan. I can leave the list any time.':'このプランについてメールを受け取ります。いつでも登録を解除できます。',
  'Join the list':'登録する','Leave the list':'登録を解除する',
  'No payment now. We only use your email for this.':'今は支払いはありません。メールアドレスはこのお知らせにのみ使います。',
  'Choose at least one plan.':'プランを1つ以上選んでください。','Please enter a valid email.':'正しいメールアドレスを入力してください。',
