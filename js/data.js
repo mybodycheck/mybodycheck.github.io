@@ -300,4 +300,4 @@ window.BC_DATA.dishes.push(
  ja:{n:'みそダール',d:'いつものムングダールに、仕上げにみそを溶かしてコクをプラス。',ing:'ムングダール、白みそ（だし入りでないもの）、トマト、クミン、ターメリック、しょうが',buy:'みそはスーパーで（だし入りは魚を含むので表示を確認）'}}
 );
 /* real photos for the India meets Japan dishes (images/food/<id>.jpg) */
-window.BC_DATA.photos=(window.BC_DATA.photos||[]).concat(['indo-jp-bowl','paneer-onigiri','matcha-chai','miso-dal']);
+window.BC_DATA.photos=(window.BC_DATA.photos||[]).concat(['indo-jp-bowl','paneer-onigiri','matcha-chai','miso-dal','tofu-dal','komatsuna-saag','kabocha-sabzi','okra-sabzi','yogurt-kadhi','avocado-toast','green-smoothie']);
