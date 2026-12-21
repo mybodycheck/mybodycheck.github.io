@@ -657,3 +657,10 @@ body.pub #delAcc,body.pub #delMsg{display:none}
 .guestbar.strong #guestSignup{background:#fff;color:#A33E63;font-weight:700}
 .guestbar.strong #guestLater{color:#fff;opacity:.85}
 .guestbar.strong{display:flex;flex-direction:column;align-items:stretch;gap:14px}.guestbar.strong .gbtns{justify-content:flex-start}
+
+/* v12.4 India meets Japan section */
+.fuscroll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(180px,46%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.fuscroll .dish{scroll-snap-align:start}
+.fuchip{background:var(--berry,#A33E63);color:#fff;font-weight:600;font-size:12px;padding:3px 10px;border-radius:20px;margin-left:8px}
+@media(min-width:600px){.fuscroll{grid-auto-columns:minmax(190px,30%)}}
+@media(min-width:1000px){.fuscroll{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));overflow:visible}}
