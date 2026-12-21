@@ -354,8 +354,8 @@ function renderMe(){$('#meName').textContent=(user&&user.displayName)||profile.n
 $('#pSave').addEventListener('click',async()=>{const w=num($('#pW').value);const sx=picked('sex')[0]||profile.sex||null;profile={...profile,sex:sx,weight:w||null,stage:(sx==='Man'||sx==='Prefer not to say')?[]:picked('feed').filter(x=>x!=='None of these'),feed:sx==='Woman'&&picked('feed').includes('Breastfeeding'),diet:picked('diet')[0]||profile.diet||null,food:picked('cuisine')[0]||foodMode(),region:picked('region')[0]||region(),concerns:picked('concerns').filter(c=>sx!=='Man'||c!=='Periods'),wake:wakeVal('wake'),ex:picked('ex')[0]||null,exWhen:picked('exWhen')[0]||'After waking up',lang:LANG};localSave();renderAll();toast('Saved');await put('profile',profile)});
 
 $('#sex').addEventListener('change',()=>applySex(false));$('#obSex').addEventListener('change',()=>applySex(true,true));
-$('#region').addEventListener('change',()=>{const r=picked('region')[0];$('#cuisineRow').hidden=!(r==='japan'||LANG==='ja')});
-$('#obRegion').addEventListener('change',()=>{const r=picked('obRegion')[0];$('#obCuisineRow').hidden=!(r==='japan'||LANG==='ja')});
+$('#region').addEventListener('change',()=>{$('#cuisineRow').hidden=false});
+$('#obRegion').addEventListener('change',()=>{$('#obCuisineRow').hidden=false});
 /* ---------- onboarding (first time only) ---------- */
 let obShown=false;
 function maybeOnboard(){maybeWelcome();if(obShown||profile.onboarded||$('#app').hidden||view==='privacy'||view==='about')return;obShown=true;
@@ -504,18 +504,19 @@ $('#gpSave').addEventListener('click',async()=>{const er=$('#gpErr'),id=$('#gpId
 
 /* ---------- v5: food, care, check-in, progress ---------- */
 const DATA=window.BC_DATA||{dishes:[],care:[],photos:[]};
-function Lx(o){const b=(o&&(o[LANG]||o.en))||{};if(LANG==='ja'||inJP())return b;const r={...b,...(o&&o.out||{})};
+const OUTBUY={'natto-rice':'Japanese or Asian food store','hiyayakko':'Supermarket (silken tofu)','onigiri':'Easy to make at home','mushidori-salad':'Make at home with chicken breast','yogurt-bowl':'Any supermarket','yaki-imo':'Bake a sweet potato at home','tamagoyaki':'Easy to make at home'},JP_ONLY=['salad-chicken','fish-almonds'];
+function Lx(o){const b=(o&&(o[LANG]||o.en))||{};if(LANG==='ja'||inJP())return b;const r={...b,...(o&&o.out||{})};if(o&&OUTBUY[o.id])r.buy=OUTBUY[o.id];
  for(const k in r){if(typeof r[k]==='string')r[k]=loc(r[k]);else if(Array.isArray(r[k])&&typeof r[k][0]==='string')r[k]=r[k].map(loc)}return r}
 const GOODS=[['skin','Skin'],['hair','Hair'],['gut','Gut'],['energy','Energy'],['bones','Bones & teeth']];
 const GOODL=Object.fromEntries(GOODS);
 const CUI={'Indian':'in','Japanese':'jp','Indian × Japan':'fu'};
 const C2G={'Acne':'skin','Dry skin':'skin','Chapped lips':'skin','Hair fall':'hair','Tummy':'gut','Tiredness':'energy','Teeth':'bones','Back pain':'bones','Body ache':'energy','Periods':'energy','Manage weight':'gut'};
 /* one food choice: Indian | Japanese | Both. Outside Japan (in English) only Indian food is shown */
-const showFoodMode=()=>inJP()||LANG==='ja';
+const showFoodMode=()=>true;
 function foodMode(){if(profile.food)return profile.food;const c=profile.cuisines;if(c&&c.length){const i=c.includes('Indian'),j=c.includes('Japanese');return i&&j?'Both':j?'Japanese':'Indian'}return LANG==='ja'?'Japanese':'Indian'}
 function cuisines(){if(!showFoodMode())return['Indian'];const m=foodMode();return m==='Japanese'?['Japanese']:m==='Both'?['Indian','Japanese','Indian × Japan']:['Indian']}
 function dietOk(d){const dt=profile.diet;if(dt==='Jain')return d.diet==='veg'&&d.jain;if(dt==='Vegetarian')return d.diet==='veg';if(dt==='Eggetarian')return d.diet!=='non';return true}
-function dishList(good){const cs=cuisines().map(c=>CUI[c]);return DATA.dishes.filter(d=>cs.includes(d.c)&&dietOk(d)&&(!good||d.good.includes(good)))}
+function dishList(good){const cs=cuisines().map(c=>CUI[c]),jp=inJP();return DATA.dishes.filter(d=>cs.includes(d.c)&&dietOk(d)&&(jp||!JP_ONLY.includes(d.id))&&(!good||d.good.includes(good)))}
 const dishById=id=>DATA.dishes.find(d=>d.id===id);
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 function dishArt(d){const h=hash(d.id),light=/^#(F|E[89A-F])/i.test(d.col),g=['#4E9A3E','#6DB24F','#3E8B3A'][h%3],r=['#C2452D','#E25B45','#B5381F'][h%3];
@@ -656,12 +657,12 @@ $('#careDetail').addEventListener('change',async e=>{const i=+e.target.dataset.i
 let foodGood='all';
 /* ---------- v9: today's meals (breakfast, lunch, dinner) from the healthy dish list ---------- */
 const MEAL={b:['poha','besan-chilla','idli-sambar','ragi-dosa','sprouts-chaat','egg-bhurji','anda-palak','miso-soup','natto-rice','onigiri','tamagoyaki','chawanmushi',
-  'overnight-oats','veg-upma','dalia','moong-cheela','ragi-malt','sattu-drink','banana-shake','masala-oats','veg-omelette','chicken-sandwich','avocado-toast','green-smoothie','yogurt-bowl','natto-toast','salmon-teishoku'],
- l:['moong-dal','palak-paneer','rajma','chana-masala','khichdi','mixed-sabzi','egg-curry','fish-curry','chicken-stew','chicken-tikka','tawa-fish','keema-matar','curd-rice','yakizakana','saba-misoni','mushidori-salad','onigiri','natto-rice','tofu-dal','komatsuna-saag','yogurt-kadhi','okra-sabzi','kabocha-sabzi','tofu-steak','chicken-teriyaki','lauki-chana-dal'],
- s:['roasted-makhana','roasted-chana','fruit-chaat','masala-chaas','egg-chaat','chicken-shorba','sprouts-chaat','edamame','yogurt-bowl','salad-chicken','yaki-imo','fish-almonds','raita','ragi-malt','banana-shake','green-smoothie'],
- d:['moong-dal','khichdi','mixed-sabzi','palak-paneer','chicken-shorba','tawa-fish','chicken-stew','yasai-nabe','tori-nabe','yakizakana','natto-rice','onigiri','tofu-dal','komatsuna-saag','kabocha-sabzi','tofu-steak','chicken-teriyaki','lauki-chana-dal','egg-curry','fish-curry']};
+  'overnight-oats','veg-upma','dalia','moong-cheela','ragi-malt','sattu-drink','banana-shake','masala-oats','veg-omelette','chicken-sandwich','avocado-toast','green-smoothie','yogurt-bowl','natto-toast','salmon-teishoku','indo-jp-bowl'],
+ l:['moong-dal','palak-paneer','rajma','chana-masala','khichdi','mixed-sabzi','egg-curry','fish-curry','chicken-stew','chicken-tikka','tawa-fish','keema-matar','curd-rice','yakizakana','saba-misoni','mushidori-salad','onigiri','natto-rice','tofu-dal','komatsuna-saag','yogurt-kadhi','okra-sabzi','kabocha-sabzi','tofu-steak','chicken-teriyaki','lauki-chana-dal','paneer-onigiri','miso-dal'],
+ s:['roasted-makhana','roasted-chana','fruit-chaat','masala-chaas','egg-chaat','chicken-shorba','sprouts-chaat','edamame','yogurt-bowl','salad-chicken','yaki-imo','fish-almonds','raita','ragi-malt','banana-shake','green-smoothie','matcha-chai','paneer-onigiri'],
+ d:['moong-dal','khichdi','mixed-sabzi','palak-paneer','chicken-shorba','tawa-fish','chicken-stew','yasai-nabe','tori-nabe','yakizakana','natto-rice','onigiri','tofu-dal','komatsuna-saag','kabocha-sabzi','tofu-steak','chicken-teriyaki','lauki-chana-dal','egg-curry','fish-curry','miso-dal']};
 /* how much to eat: simple home measures */
-const POR=[[['moong-dal','rajma','chana-masala','palak-paneer','egg-curry','fish-curry','chicken-stew','keema-matar','tofu-dal','komatsuna-saag','yogurt-kadhi','lauki-chana-dal','mixed-sabzi','okra-sabzi','kabocha-sabzi','anda-palak'],'1 bowl (about 1 cup) with 2 roti or ¾ cup rice, plus salad','1杯（約1カップ）＋ロティ2枚またはご飯軽く1杯＋サラダ'],
+const POR=[[['indo-jp-bowl'],'1 bowl: about ¾ cup rice with tofu and veggies','1杯（ご飯約¾カップ＋豆腐・野菜）'],[['paneer-onigiri'],'2 onigiri with a small salad','おにぎり2個＋小さなサラダ'],[['matcha-chai'],'1 cup, best before 4 pm','1杯（16時までに）'],[['miso-dal','moong-dal','rajma','chana-masala','palak-paneer','egg-curry','fish-curry','chicken-stew','keema-matar','tofu-dal','komatsuna-saag','yogurt-kadhi','lauki-chana-dal','mixed-sabzi','okra-sabzi','kabocha-sabzi','anda-palak'],'1 bowl (about 1 cup) with 2 roti or ¾ cup rice, plus salad','1杯（約1カップ）＋ロティ2枚またはご飯軽く1杯＋サラダ'],
  [['khichdi','curd-rice'],'1 plate (about 1½ cups) with salad or raita','1皿（約1.5カップ）＋サラダかライタ'],
  [['chicken-tikka','tawa-fish'],'1 palm-size piece, half a plate of vegetables, and ¾ cup rice or 2 roti','手のひら大1切れ＋お皿半分の野菜＋ご飯軽く1杯かロティ2枚'],
  [['yakizakana','saba-misoni','chicken-teriyaki','tofu-steak'],'1 palm-size piece, half a plate of vegetables, a small bowl of rice and miso soup','手のひら大1切れ＋お皿半分の野菜＋ご飯茶碗軽く1杯＋みそ汁'],
@@ -698,7 +699,9 @@ $('#meals').addEventListener('click',e=>{const b=e.target.closest('[data-swap]')
 function renderFood(){renderMeals();const fm=foodMode();$('#fdMode').hidden=!showFoodMode();$$('#fdMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===fm));setPicked('fdGood',[foodGood]);
  const list=dishList(foodGood==='all'?null:foodGood);
  $('#fdSub').textContent=!showFoodMode()?'Indian home food for skin, hair, gut and energy.':fm==='Both'?'Indian and Japanese home food.':fm==='Japanese'?'Healthy Japanese home food. Tap “Both” to add Indian dishes.':'Healthy Indian home food. Tap “Both” to add Japanese dishes.';
- const ateT=new Set((entries[today()]||{}).ate||[]);$('#dishGrid').innerHTML=list.length?list.map(d=>{const t=Lx(d),at=ateT.has(d.id);return`<button type="button" class="dish${at?' ate':''}" data-dish="${d.id}">${at?`<span class="atebadge">${T('Eaten today ✓')}</span>`:''}${dishArt(d)}<div data-notr><h4>${esc(t.n)}</h4><p>${esc(t.d)}</p></div><div class="tags">${dietTag(d)}</div></button>`}).join(''):`<p class="empty">${T('No dishes match. Try another filter.')}</p>`}
+ const ateT=new Set((entries[today()]||{}).ate||[]);const dcard=d=>{const t=Lx(d),at=ateT.has(d.id);return`<button type="button" class="dish${at?' ate':''}" data-dish="${d.id}">${at?`<span class="atebadge">${T('Eaten today ✓')}</span>`:''}${dishArt(d)}<div data-notr><h4>${esc(t.n)}</h4><p>${esc(t.d)}</p></div><div class="tags">${dietTag(d)}</div></button>`};
+ const FU1=['indo-jp-bowl','paneer-onigiri','matcha-chai','miso-dal'],fu=DATA.dishes.filter(d=>d.c==='fu'&&dietOk(d)&&(inJP()||!JP_ONLY.includes(d.id))).sort((x,y)=>(FU1.includes(y.id)?1:0)-(FU1.includes(x.id)?1:0));$('#fuCard').hidden=!fu.length;$('#fuGrid').innerHTML=fu.map(dcard).join('');
+ $('#dishGrid').innerHTML=list.length?list.map(d=>{const t=Lx(d),at=ateT.has(d.id);return`<button type="button" class="dish${at?' ate':''}" data-dish="${d.id}">${at?`<span class="atebadge">${T('Eaten today ✓')}</span>`:''}${dishArt(d)}<div data-notr><h4>${esc(t.n)}</h4><p>${esc(t.d)}</p></div><div class="tags">${dietTag(d)}</div></button>`}).join(''):`<p class="empty">${T('No dishes match. Try another filter.')}</p>`}
 chips('fdGood',[['all','All'],...GOODS],2);
 $('#fdMode').addEventListener('click',async e=>{const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===foodMode())return;profile={...profile,food:b.dataset.mode};localSave();renderFood();renderPlate();renderMe();if(uid)await put('profile',profile)});
 $('#fdGood').addEventListener('change',()=>{foodGood=picked('fdGood')[0]||'all';renderFood()});

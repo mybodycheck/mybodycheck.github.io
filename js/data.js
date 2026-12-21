@@ -280,3 +280,24 @@ care: [
    doctor:['大きないびきと呼吸が止まる','何週間も日中ひどく眠い','よく寝ても常に疲れている（血液検査を相談）'],where:'内科'}}
 ]
 };
+/* India meets Japan: fusion dishes from @mybodycheck_official posts */
+window.BC_DATA.dishes.push(
+{id:'indo-jp-bowl',c:'fu',diet:'veg',jain:false,good:['energy','gut'],col:'#E8C25A',kind:'bowl',
+ en:{n:'Indo-Japanese morning bowl',d:'Warm rice with tofu, edamame and veggies, finished with a hot tadka of mustard seeds and curry leaves.',ing:'Rice, firm tofu, edamame, cucumber, carrot, mustard seeds, curry leaves, turmeric, a little soy sauce, sesame, plain nori',buy:'Tofu and edamame: any supermarket'},
+ out:{buy:'Tofu: big supermarkets; edamame: frozen section'},
+ ja:{n:'インド×和の朝ごはん丼',d:'ご飯に豆腐・枝豆・野菜をのせ、マスタードシードとカレーリーフの熱々タルカをかけて。',ing:'ご飯、木綿豆腐、枝豆、きゅうり、にんじん、マスタードシード、カレーリーフ、ターメリック、しょうゆ少し、ごま、焼きのり',buy:'豆腐・枝豆はスーパーで'}},
+{id:'paneer-onigiri',c:'fu',diet:'veg',jain:false,good:['bones','energy'],col:'#F2E6C9',kind:'plate',
+ en:{n:'Paneer onigiri',d:'Japanese rice balls filled with spiced paneer bhurji. High in protein and easy to pack for lunch.',ing:'Short-grain rice, paneer, onion, tomato, coriander, cumin, turmeric, plain nori',buy:'Paneer: Indian grocery store, or use firm tofu'},
+ out:{buy:'Paneer: any grocery store; nori: Asian food store'},
+ ja:{n:'パニールおにぎり',d:'スパイスで炒めたパニールを包んだおにぎり。たんぱく質がとれて、お弁当にもぴったり。',ing:'ご飯、パニール、玉ねぎ、トマト、パクチー、クミン、ターメリック、焼きのり',buy:'パニールはインド食材店で（木綿豆腐でも代用可）'}},
+{id:'matcha-chai',c:'fu',diet:'veg',jain:false,good:['energy'],col:'#9DBA5A',kind:'bowl',
+ en:{n:'Matcha masala chai',d:'Japanese matcha with Indian chai spices. A cosy afternoon drink. It has caffeine, so best before 4 pm.',ing:'Matcha, milk, ginger, cardamom, cinnamon, jaggery or honey',buy:'Matcha: any supermarket'},
+ out:{buy:'Matcha: Asian food store or online'},
+ ja:{n:'抹茶マサラチャイ',d:'抹茶にチャイのスパイスを合わせた、ほっとする午後の一杯。カフェインを含むので16時までに。',ing:'抹茶、牛乳、しょうが、カルダモン、シナモン、ジャガリーまたははちみつ',buy:'抹茶はスーパーで'}},
+{id:'miso-dal',c:'fu',diet:'veg',jain:false,good:['gut','hair'],col:'#D9A441',kind:'bowl',
+ en:{n:'Miso dal',d:'Everyday moong dal with a spoon of Japanese miso stirred in at the end for a deeper taste.',ing:'Moong dal, white miso (without dashi), tomato, cumin, turmeric, ginger',buy:'Miso: any supermarket (check the label for dashi, which is fish)'},
+ out:{buy:'Miso: Asian food store or big supermarkets'},
+ ja:{n:'みそダール',d:'いつものムングダールに、仕上げにみそを溶かしてコクをプラス。',ing:'ムングダール、白みそ（だし入りでないもの）、トマト、クミン、ターメリック、しょうが',buy:'みそはスーパーで（だし入りは魚を含むので表示を確認）'}}
+);
+/* real photos for the India meets Japan dishes (images/food/<id>.jpg) */
+window.BC_DATA.photos=(window.BC_DATA.photos||[]).concat(['indo-jp-bowl','paneer-onigiri','matcha-chai','miso-dal']);
