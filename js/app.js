@@ -133,7 +133,7 @@ function wakeVal(id){return $('#'+id).dataset.v||profile.wake||'6:30'}
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();step(d)}})})});
 function fixConcerns(){const c=profile.concerns;if(c&&c.includes('Body ache'))profile.concerns=[...new Set(c.map(x=>x==='Body ache'?'Back pain':x))]}
 const REGIONS=[['japan','Japan'],['india','India'],['other','Other country']];
-const DIETS=['Vegetarian','Eggetarian','Non-veg','Jain'],CONCERNS=['Acne','Dry skin','Hair fall','Chapped lips',['Back pain','Back or body pain'],'Teeth','Tummy','Tiredness','Manage weight','Periods'],WAKES=['5:30','6:00','6:30','7:00','7:30','8:00','9:00','10:00','11:00','12:00',['other','Night shift / other time']];
+const DIETS=['Vegetarian','Eggetarian',['Non-veg','Veg + non-veg'],'Jain'],CONCERNS=['Acne','Dry skin','Hair fall','Chapped lips',['Back pain','Back or body pain'],'Teeth','Tummy','Tiredness','Manage weight','Periods'],WAKES=['5:30','6:00','6:30','7:00','7:30','8:00','9:00','10:00','11:00','12:00',['other','Night shift / other time']];
 chips('feed',['None of these',...STAGES]);chips('sex',SEXES,2);chips('diet',DIETS,2);chips('cuisine',['Indian','Japanese','Both'],2);chips('region',REGIONS,2);chips('concerns',CONCERNS);chips('slept',['Under 5h','5–6h','6–7h','7–8h','8h+'],1);
 const EXS=['None','Walk','Yoga','Gym'];chips('obEx',EXS,1);chips('ex',EXS,1);chips('obExWhen',['After waking up','Before dinner'],2);chips('exWhen',['After waking up','Before dinner'],2);
 const exRow=pre=>{const v=picked(pre?'obEx':'ex')[0];$(pre?'#obExWhenRow':'#exWhenRow').hidden=!v||v==='None';if(v&&v!=='None'&&!picked(pre?'obExWhen':'exWhen')[0])setPicked(pre?'obExWhen':'exWhen',['After waking up'])};
