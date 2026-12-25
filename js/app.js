@@ -805,7 +805,13 @@ function renderStreak(){let s=streakDays();
  $('#streak').innerHTML=`<div class="tile"><b>${s}</b><span>day streak</span></div><div class="tile"><b>${ci}/7</b><span>check-ins this week</span></div><div class="tile"><b>${wa==null?'–':wa.toFixed(1)}</b><span>glasses a day</span></div><div class="tile"><b>${ate}</b><span>healthy dishes eaten</span></div>`}
 
 /* banner photos load only when listed in data.js photos (e.g. "hero", "plans"), so no missing-file errors */
-$$('[data-photo]').forEach(el=>{const id=el.dataset.photo;if((DATA.photos||[]).includes(id)){const i=new Image();i.alt='';i.src=`images/food/${id}.jpg`;i.onerror=()=>i.remove();el.appendChild(i)}});
+const HERO=['indo-jp-bowl','palak-paneer','miso-soup','paneer-onigiri','idli-sambar','salmon-teishoku','komatsuna-saag','matcha-chai','poha','tofu-steak'];
+function heroFill(el){const w=el.clientWidth||600,h=el.clientHeight||150,n=Math.max(1,Math.min(HERO.length,Math.round(w/h*0.9)));if(el.dataset.n==n)return;el.dataset.n=n;el.classList.add('collage');el.innerHTML=HERO.slice(0,n).map(id=>`<img alt="" loading="lazy" src="images/food/${id}.jpg">`).join('')}
+function heroAll(){$$('[data-photo=hero]').forEach(heroFill)}
+addEventListener('resize',()=>{clearTimeout(window._hr);window._hr=setTimeout(heroAll,150)});
+new MutationObserver(()=>{clearTimeout(window._hm);window._hm=setTimeout(heroAll,60)}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden','class']});
+setTimeout(heroAll,0);
+$$('[data-photo]').forEach(el=>{const id=el.dataset.photo;if(id==='hero')return;if((DATA.photos||[]).includes(id)){const i=new Image();i.alt='';i.src=`images/food/${id}.jpg`;i.onerror=()=>i.remove();el.appendChild(i)}});
 /* ---------- start ---------- */
 trAll();
 function enterApp(){screen('app');renderAll();if(location.hash==='#privacy'){backTo=(user||guest)?'today':'auth';if(!(user||guest))chrome(false);go('privacy')}else{go('today');if(!auth||guest)maybeOnboard()}}
