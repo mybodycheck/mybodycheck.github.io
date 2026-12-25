@@ -664,3 +664,7 @@ body.pub #delAcc,body.pub #delMsg{display:none}
 .fuchip{background:var(--berry,#A33E63);color:#fff;font-weight:600;font-size:12px;padding:3px 10px;border-radius:20px;margin-left:8px}
 @media(min-width:600px){.fuscroll{grid-auto-columns:minmax(190px,30%)}}
 @media(min-width:1000px){.fuscroll{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));overflow:visible}}
+
+/* v12.7 food banner: real photo collage */
+.foodshot.collage{display:flex;gap:4px;background:#F8EADF}
+.foodshot.collage img{position:static;flex:1 1 0;min-width:0;width:auto;height:100%;object-fit:cover}
