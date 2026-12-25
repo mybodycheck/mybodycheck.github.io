@@ -696,7 +696,7 @@ function renderMeals(){const P=mealPicks(),DP=dayPlan(),at=k=>{const x=DP.find(y
  if(w)$('#wHabits').innerHTML=['Half your plate vegetables, a quarter protein, a quarter roti or rice','A glass of water before each meal',`Dinner by ${at('d').split('–')[1]||at('d')}, then a 10-minute walk`,'Fried snacks and sweets: keep them for special days','Eat slowly and stop when you feel comfortably full'].map(x=>`<li>${T(x)}</li>`).join('');
  $('#mealsSub').textContent=T(w?'For steady, healthy weight. No calorie counting.':'Healthy ideas for today. Tap ↻ for another idea.')}
 $('#meals').addEventListener('click',e=>{const b=e.target.closest('[data-swap]');if(!b)return;mealOff[b.dataset.swap]++;renderMeals()});
-function renderFood(){renderMeals();const fm=foodMode();$('#fdMode').hidden=!showFoodMode();$$('#fdMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===fm));setPicked('fdGood',[foodGood]);
+function renderFood(){renderMeals();setTimeout(heroAll,0);const fm=foodMode();$('#fdMode').hidden=!showFoodMode();$$('#fdMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===fm));setPicked('fdGood',[foodGood]);
  const list=dishList(foodGood==='all'?null:foodGood);
  $('#fdSub').textContent=!showFoodMode()?'Indian home food for skin, hair, gut and energy.':fm==='Both'?'Indian and Japanese home food.':fm==='Japanese'?'Healthy Japanese home food. Tap “Both” to add Indian dishes.':'Healthy Indian home food. Tap “Both” to add Japanese dishes.';
  const ateT=new Set((entries[today()]||{}).ate||[]);const dcard=d=>{const t=Lx(d),at=ateT.has(d.id);return`<button type="button" class="dish${at?' ate':''}" data-dish="${d.id}">${at?`<span class="atebadge">${T('Eaten today ✓')}</span>`:''}${dishArt(d)}<div data-notr><h4>${esc(t.n)}</h4><p>${esc(t.d)}</p></div><div class="tags">${dietTag(d)}</div></button>`};
@@ -805,8 +805,14 @@ function renderStreak(){let s=streakDays();
  $('#streak').innerHTML=`<div class="tile"><b>${s}</b><span>day streak</span></div><div class="tile"><b>${ci}/7</b><span>check-ins this week</span></div><div class="tile"><b>${wa==null?'–':wa.toFixed(1)}</b><span>glasses a day</span></div><div class="tile"><b>${ate}</b><span>healthy dishes eaten</span></div>`}
 
 /* banner photos load only when listed in data.js photos (e.g. "hero", "plans"), so no missing-file errors */
-const HERO=['indo-jp-bowl','palak-paneer','miso-soup','paneer-onigiri','idli-sambar','salmon-teishoku','komatsuna-saag','matcha-chai','poha','tofu-steak'];
-function heroFill(el){const w=el.clientWidth||600,h=el.clientHeight||150,n=Math.max(1,Math.min(HERO.length,Math.round(w/h*0.9)));if(el.dataset.n==n)return;el.dataset.n=n;el.classList.add('collage');el.innerHTML=HERO.slice(0,n).map(id=>`<img alt="" loading="lazy" src="images/food/${id}.jpg">`).join('')}
+const HERO=['indo-jp-bowl','palak-paneer','miso-soup','paneer-onigiri','idli-sambar','ragi-dosa','tofu-steak','matcha-chai','poha','yaki-imo'];
+function heroList(){const P=new Set(DATA.photos||[]);let L=HERO.filter(id=>{const d=DATA.dishes.find(x=>x.id===id);return d&&d.diet==='veg'&&!d.jain===false||d&&d.diet==='veg'});
+ try{if(profile&&profile.onboarded){const pool=dishList().filter(d=>P.has(d.id));const fu=pool.filter(d=>d.c==='fu'),rest=pool.filter(d=>d.c!=='fu');const day=Math.floor(Date.now()/864e5);
+  const mix=[];const seen=new Set();const SIM={'komatsuna-saag':'saag','palak-paneer':'saag','anda-palak':'saag','moong-dal':'dal','tofu-dal':'dal','miso-dal':'dal','lauki-chana-dal':'dal','salad-chicken':'chk','mushidori-salad':'chk','yakizakana':'salmon','salmon-teishoku':'salmon','natto-rice':'natto','natto-toast':'natto','besan-chilla':'chilla','moong-cheela':'chilla','masala-oats':'oats','overnight-oats':'oats'};const grp=d=>SIM[d.id]||d.id;const pick=arr=>{for(let k=0;k<arr.length;k++){const d=arr[(k*7+day)%arr.length];if(!seen.has(d.col)&&!seen.has(grp(d))){seen.add(d.col);seen.add(grp(d));return d}}for(let k=0;k<arr.length;k++){const d=arr[(k*7+day)%arr.length];if(!seen.has(grp(d))){seen.add(grp(d));return d}}return arr[day%arr.length]};
+  const A=rest.slice(),B=fu.slice();while(mix.length<10&&(A.length||B.length)){const src=(mix.length%3===2&&B.length)?B:(A.length?A:B);const d=pick(src);mix.push(d.id);src.splice(src.indexOf(d),1)}
+  if(mix.length)L=mix}}catch(e){}
+ return L}
+function heroFill(el){const L=heroList(),w=el.clientWidth||600,h=el.clientHeight||150,n=Math.max(1,Math.min(L.length,Math.round(w/h*0.9))),key=n+'|'+L.slice(0,n).join();if(el.dataset.k===key)return;el.dataset.k=key;el.classList.add('collage');el.innerHTML=L.slice(0,n).map(id=>`<img alt="" loading="lazy" src="images/food/${id}.jpg">`).join('')}
 function heroAll(){$$('[data-photo=hero]').forEach(heroFill)}
 addEventListener('resize',()=>{clearTimeout(window._hr);window._hr=setTimeout(heroAll,150)});
 new MutationObserver(()=>{clearTimeout(window._hm);window._hm=setTimeout(heroAll,60)}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden','class']});
